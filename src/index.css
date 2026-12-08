@@ -3863,7 +3863,6 @@ body[data-theme="light"] .login-droplet-dropdown.menu-open .login-droplet-arrow 
   top: calc(var(--shadow-cuttoff-fix) - 0.5em);
   opacity: 0.75;
 }
-}
 
 .login-submit-btn:active {
   transform: translate(4px, 4px) !important;
