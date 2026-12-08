@@ -10,6 +10,7 @@ export const INITIAL_SETTINGS = {
   weightRegMutationMismatch: 20,
   weightRapidTransfer: 15,
   weightMissingFields: 10,
+  weightSellerNotOwner: 30,
   currentReviewerRole: 'Demo Sub-Registrar',
   reviewerAlias: 'REVIEWER-SYN-OFFICER-01'
 };

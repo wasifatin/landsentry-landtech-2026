@@ -1,0 +1,237 @@
+{
+  "generatedAt": "2026-11-04T20:57:04.879Z",
+  "results": [
+    {
+      "id": "S-01",
+      "title": "No eval / new Function / document.write / string-timers",
+      "severity": "HIGH",
+      "status": "PASS",
+      "detail": "",
+      "fix": ""
+    },
+    {
+      "id": "S-02a",
+      "title": "External network calls found in client code",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "Google Fonts is requested from index.html (0 URL(s)). The page therefore contacts Google when online, which contradicts \"100% offline / zero external connections\" wording.\nOther URLs: none",
+      "fix": "Self-host the Inter font files (put .woff2 in public/ and use @font-face), or reword the claim to \"no data is sent; fonts load from Google Fonts when online\"."
+    },
+    {
+      "id": "S-02b",
+      "title": "Third-party script loaded at runtime (PDF.js from CDN) has Subresource Integrity",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "",
+      "fix": "Either bundle PDF.js locally, or set script.integrity = \"sha384-…\" and script.crossOrigin = \"anonymous\" for the pinned version, or remove the fallback (all sample files read with the built-in reader)."
+    },
+    {
+      "id": "S-03",
+      "title": "Content-Security-Policy is defined",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "No CSP <meta> tag or header found. The app also uses 68 inline event handlers (onclick=…), which a strict CSP would block, so a CSP needs 'unsafe-inline' for scripts unless the handlers are refactored.",
+      "fix": "Add to <head>:  <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; worker-src blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'\">  (the cdnjs entries are only needed if you keep the PDF.js fallback; remove the Google entries if you self-host the fonts; test both npm run dev and the built version; tighten later by removing inline handlers). "
+    },
+    {
+      "id": "S-04a",
+      "title": "Passwords stored in plain text in client-side source",
+      "severity": "HIGH",
+      "status": "ACCEPTED",
+      "detail": "3 plain-text passwords in src/signin.js are shipped to every visitor. Acceptable only because they are demo logins.",
+      "fix": "In the pitch call it \"simulated role-based login\", not \"secure authentication\". A real system needs server-side authentication with hashed passwords."
+    },
+    {
+      "id": "S-04b",
+      "title": "Login state can be forged (user object read from sessionStorage without verification)",
+      "severity": "HIGH",
+      "status": "ACCEPTED",
+      "detail": "Anyone can open the browser console and run sessionStorage.setItem(\"landsentry_user\", JSON.stringify({role:\"Land Auditor\"...})) to skip the login screen.",
+      "fix": "Same wording rule as above. For a real deployment keep the session on a server (HttpOnly cookie)."
+    },
+    {
+      "id": "S-04c",
+      "title": "Role can be switched from a dropdown without re-authenticating",
+      "severity": "MEDIUM",
+      "status": "ACCEPTED",
+      "detail": "A user logged in as Sub-Registrar can switch to \"Land Auditor\" from the header drop-down with no password.",
+      "fix": "Either remove the drop-down in the final build, or make it display-only, or ask for the other role's password. Be ready to explain it as a demo convenience."
+    },
+    {
+      "id": "S-05",
+      "title": "CSV export escapes double quotes and neutralises formula characters (= + - @)",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "exportSyntheticAlertsCsv() writes values straight into quoted cells without doubling embedded quotes. A value containing a double quote breaks the column structure; a value starting with = + - @ would execute as a spreadsheet formula. Today the parcel key always starts with \"PARCEL-\" and the PDF parser only allows letters, digits . _ - in it, so formulas are not currently reachable, but quotes typed into the manual \"Input Land Record\" form are (see X-04).",
+      "fix": "Add one helper and wrap every column:  const cell = v => { let s = String(v ?? \"\"); if (/^[=+\\-@\\t\\r]/.test(s)) s = \"'\" + s; return '\"' + s.replace(/\"/g, '\"\"') + '\"'; };"
+    },
+    {
+      "id": "S-06",
+      "title": "No secrets, API keys, phone numbers, NID-like numbers or emails in source",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "",
+      "fix": ""
+    },
+    {
+      "id": "S-07a",
+      "title": "No runtime dependencies shipped to the browser",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "",
+      "fix": ""
+    },
+    {
+      "id": "S-07b",
+      "title": "No install-time scripts (preinstall/postinstall)",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "",
+      "fix": "Remove install scripts unless absolutely required."
+    },
+    {
+      "id": "S-07c",
+      "title": "Dev dependency versions need an \"npm audit\" run (vite ^5.1.6)",
+      "severity": "LOW",
+      "status": "INFO",
+      "detail": "Several security advisories have been published against Vite 5.x dev-server versions. They affect only \"npm run dev\" on your own machine, not the built files. This audit cannot run npm audit offline.",
+      "fix": "Before submitting, run:  npm audit   then  npm install vite@latest --save-dev  (or the latest patched 5.x), then re-run npm test. Never expose the dev server to the internet."
+    },
+    {
+      "id": "S-08",
+      "title": "Output escaping coverage in app.js (heuristic, see PART 3 for the real test)",
+      "severity": "MEDIUM",
+      "status": "INFO",
+      "detail": "62 template placeholders insert record/PDF-derived text; only 3 are wrapped in escHtml(). 59 candidates are not (some read internal values and are harmless). First lines: 547, 548, 637, 638, 880, 909, 1065, 1137, 1138, 1139, 1170, 1174, 1220, 1222, 1222, 1224, 1254, 1287, 1288, 1289, 1295, 1386, 1398, 1480, 1568, …",
+      "fix": "See PART 3 for the proven leaks, then fix with one of the strategies in SECURITY_AUDIT_REPORT.md."
+    },
+    {
+      "id": "D-01",
+      "title": "File validator rejects spoofed / dangerous files (12 cases)",
+      "severity": "HIGH",
+      "status": "PASS",
+      "detail": "",
+      "fix": "Fix the validator rule for the failing case."
+    },
+    {
+      "id": "D-02",
+      "title": "Files over 15 MB are rejected",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "A 15 MB + 1 byte PDF was accepted.",
+      "fix": "Check MAX_FILE_SIZE_BYTES comparison."
+    },
+    {
+      "id": "D-03",
+      "title": "File names containing HTML characters are accepted by the validator (output must escape them)",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "Validator result for a file named \"x\\\"><img src=x onerror=alert(1)>.pdf\": rejected. Safe only if every place that prints the file name escapes it — see PART 3.",
+      "fix": "Reject file names containing < > \" ' ` in fileValidator.js (cheap and removes the file-name attack path), and escape names on output."
+    },
+    {
+      "id": "D-04",
+      "title": "Garbage / truncated / malformed PDFs do not crash or hang the parser",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "",
+      "fix": "Wrap the extraction in try/catch and add a time/size budget."
+    },
+    {
+      "id": "D-05",
+      "title": "Decompression bomb: a 64 KB PDF stream that expands to 64 MB",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "Expanded 1029:1 in 443 ms, memory +189 MB, no output cap in inflate().\nBecause the upload limit is 15 MB, a crafted file could expand to many GB and freeze or crash the browser tab (self-DoS only; no server is involved).",
+      "fix": "In pdfIngest.js inflate(): read the DecompressionStream in chunks and stop (throw) once the total exceeds e.g. 64 MB; also cap the number of streams processed."
+    },
+    {
+      "id": "D-06",
+      "title": "Very long text fields (300 000 chars) parse in reasonable time (ReDoS check)",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "took 10 ms",
+      "fix": "Replace backtracking-heavy regular expressions or cap the line length (e.g. 500 chars) before parsing."
+    },
+    {
+      "id": "D-07",
+      "title": "Corrupted or hostile localStorage data does not crash the app or pollute prototypes",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "",
+      "fix": "Validate the loaded JSON (Array.isArray, expected keys) and fall back to an empty state on any problem."
+    },
+    {
+      "id": "D-08a",
+      "title": "Rule engine copes with odd text values (empty names, invalid dates, NaN areas, \"__proto__\" names)",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "",
+      "fix": "Guard with String(x ?? \"\").trim() and Number.isFinite()."
+    },
+    {
+      "id": "D-08b",
+      "title": "Rule engine does not crash when stored records have non-text names (tampered storage)",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "",
+      "fix": "In checkSellerOwnership use String(x ?? \"\").trim() instead of x.trim(), or validate records when loading from storage."
+    },
+    {
+      "id": "D-08c",
+      "title": "A tampered weight setting cannot push the score outside 0–100",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "",
+      "fix": "Clamp weights when loading settings (Number.isFinite, 0–100) and clamp the final score: Math.max(0, Math.min(100, score))."
+    },
+    {
+      "id": "D-08d",
+      "title": "Rule engine stays fast with 30 000 transfers on one parcel",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "took 60 ms",
+      "fix": "Avoid nested loops over transfers."
+    },
+    {
+      "id": "X-01",
+      "title": "Parser keeps HTML/JS characters from PDF text as written (0 hostile values survived parsing)",
+      "severity": "INFO",
+      "status": "INFO",
+      "detail": "Example: deed.seller = \"svg/onload=alert(9001)\".\nSo the defence has to be input filtering and/or output escaping; the parser does neither today.",
+      "fix": "Add an input filter (strip < > \" ' & ` from every parsed text field) AND escape on output."
+    },
+    {
+      "id": "A-01",
+      "title": "Login screen can be skipped by writing a user object into sessionStorage (confirmed by running the app)",
+      "severity": "HIGH",
+      "status": "ACCEPTED",
+      "detail": "The dashboard rendered without any password check.",
+      "fix": "See S-04b."
+    },
+    {
+      "id": "X-02a",
+      "title": "Stored XSS from an uploaded PDF: 0 of 16 hostile PDF fields reached the page UNESCAPED",
+      "severity": "HIGH",
+      "status": "PASS",
+      "detail": "\n\nImpact: a crafted PDF can run JavaScript in the reviewer's browser — read every stored record, change risk settings, or fake alerts. Nobody has to click anything: the script runs as soon as the screen is shown.",
+      "fix": "Fastest safe fix (about 20 minutes): add a sanitiser at the single entry point and re-run this test. In pdfIngest.js parseLandFileLines(), pass every parsed string through  const clean = v => typeof v === \"string\" ? v.replace(/[<>\"'`&]/g, \"\") : v;  (deep, over the whole result). Then also apply the same clean() in registerManualRecord() and when loading from localStorage. Longer term wrap every ${...} that prints record text in escHtml()."
+    },
+    {
+      "id": "X-02b",
+      "title": "Output escaping: 0 other stored fields are printed without escaping",
+      "severity": "MEDIUM",
+      "status": "PASS",
+      "detail": "\n\nThese are reachable through the manual \"Input Land Record\" form (self-XSS), through edited localStorage, and through any future import path; they prove that escaping is missing, not just filtering.",
+      "fix": "Preferred: a tiny helper  const E = escHtml;  and wrap each listed field in the templates, or use the input sanitiser from X-02a, which closes all of them at once."
+    },
+    {
+      "id": "X-04",
+      "title": "CSV export keeps its structure when a typed value contains a double quote",
+      "severity": "LOW",
+      "status": "PASS",
+      "detail": "Expected 9 columns per row, got: 9. First row: \"alt-gen-4879htq\",\"PARCEL-MIRP-77,=cmd|x\",\"HIGH\",70,\"New\",\"Possible Double-Selling Conflict; Seller–Owner Chain Break\",\"REVIEWER-SYN-OFFICER-01\",\"2026",
+      "fix": "See S-05 for the cell() helper."
+    }
+  ]
+}

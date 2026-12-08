@@ -162,6 +162,50 @@ export function checkMissingFields(parcel, mutations, weight = 10) {
   return null;
 }
 
+export function checkSellerOwnership(parcel, transfers, weight = 30) {
+  const parcelTransfers = transfers
+    .filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey)
+    .sort((a, b) => {
+      const da = new Date(a.eventDate).getTime();
+      const db = new Date(b.eventDate).getTime();
+      return da - db;
+    });
+
+  if (parcelTransfers.length < 2) return null;
+
+  const violations = [];
+  for (let i = 1; i < parcelTransfers.length; i++) {
+    const prev = parcelTransfers[i - 1];
+    const curr = parcelTransfers[i];
+    if (typeof curr.sellerAlias !== 'string' || !curr.sellerAlias.trim()) continue;
+    if (curr.sellerAlias !== prev.buyerAlias) {
+      violations.push({
+        deedNo: curr.deedNo || curr.deedId,
+        seller: curr.sellerAlias,
+        expectedSeller: prev.buyerAlias,
+        date: curr.eventDate
+      });
+    }
+  }
+
+  if (violations.length > 0) {
+    const evidence = violations.map(v =>
+      `Deed ${v.deedNo}: seller ${v.seller}, but the previous buyer was ${v.expectedSeller}.`
+    );
+    evidence.push('Heirs, powers of attorney and court orders are not modelled, so a flagged sale needs human review.');
+    return {
+      triggered: true,
+      ruleId: 'SELLER_NOT_OWNER',
+      name: 'Seller–Owner Chain Break',
+      weight,
+      description: `${violations.length} transfer(s) where the seller does not match the previous buyer in the chain of title for parcel ${parcel.syntheticParcelKey}.`,
+      evidence
+    };
+  }
+
+  return null;
+}
+
 export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, registrations, mutations, settings) {
   const rulesTriggered = [];
   const evidenceRefs = [];
@@ -210,8 +254,16 @@ export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, regis
     rulesTriggered.push(missing);
   }
 
+  // 6. Seller–Owner Chain Break
+  const sellerOwner = checkSellerOwnership(parcel, transfers, settings.weightSellerNotOwner ?? 30);
+  if (sellerOwner) {
+    rulesTriggered.push(sellerOwner);
+    const relatedTransfers = transfers.filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey);
+    relatedTransfers.forEach(t => evidenceRefs.push(t.deedId || t.deedNo));
+  }
+
   const rawScore = rulesTriggered.reduce((sum, r) => sum + r.weight, 0);
-  const score = Math.min(100, rawScore);
+  const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, rawScore)) : 0;
   const severity = calculateSeverity(score);
 
   return {

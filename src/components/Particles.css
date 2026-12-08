@@ -1,0 +1,16 @@
+/**
+ * React Bits — Particles Component Styles
+ * Matching @react-bits/Particles-JS-CSS
+ */
+
+.particles-bg-canvas {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  opacity: 0.85;
+}
+
