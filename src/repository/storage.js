@@ -1,5 +1,5 @@
 /**
- * JomiGuard AI — Repository & Persistence Layer (ES Module)
+ * LandSentry — Repository & Persistence Layer (ES Module)
  */
 
 import { 
@@ -16,7 +16,7 @@ import {
 import { deepClean } from './sanitize.js';
 import { evaluateParcelRisk } from '../rules/riskEngine.js';
 
-const STORAGE_KEY_PREFIX = 'jomiguard_';
+const STORAGE_KEY_PREFIX = 'landsentry_';
 
 export class LandRepository {
   constructor() {
@@ -665,7 +665,7 @@ export class LandRepository {
             severity: evaluation.severity,
             evidenceRefs: evaluation.evidenceRefs,
             status: 'New',
-            notes: 'Generated automatically by JomiGuard rule evaluation engine.',
+            notes: 'Generated automatically by LandSentry rule evaluation engine.',
             assignedReviewerAlias: this.settings.reviewerAlias,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -725,7 +725,7 @@ export class LandRepository {
 
     if (!doc.syntheticContent.includes('AREA:99.9-TAMPERED')) {
       doc.syntheticContent = doc.syntheticContent.replace(/AREA:\d+\.\d+/, 'AREA:99.9-TAMPERED');
-      doc.observedSha256 = 'fa8d6b3cf54f912138904bc365cd875e28195e0ba98c70538357b20368017295';
+      doc.observedSha256 = '1465375b879146795ce6cf165b1a1b9fab3b0ae70b3d6f74b138d4ce9d1ba758';
       doc.integrityStatus = 'MISMATCH';
       doc.tamperSimulated = true;
       doc.notes = 'Demonstration tamper simulated: Parcel area altered to 99.9 Decimals in unauthorized copy.';

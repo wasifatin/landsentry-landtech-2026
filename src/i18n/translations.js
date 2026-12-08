@@ -1,5 +1,5 @@
 /**
- * JomiGuard AI — Internationalization Dictionary (English & Bengali / বাংলা)
+ * LandSentry — Internationalization Dictionary (English & Bengali / বাংলা)
  * Complete coverage of every UI string across all tabs, modals, tables, badges,
  * notices, and form elements — EXCEPT the intro animation logo text.
  */
@@ -251,7 +251,7 @@ export const TRANSLATIONS = {
     statusFieldLabel: 'Status:',
     falsePositiveTitle: 'False Positive Prevention & Administrative Context:',
     falsePositiveBody: 'Under Bangladesh land practice, a parcel key may legitimately feature multiple deeds due to: (1) valid partition (Bonton-nama) among legal heirs, (2) partial conveyance of a sub-plot (e.g. 5 decimals out of 15.5 decimals), or (3) registered deeds of cancellation/rectification (Bhul-shongshodhoni).',
-    falsePositiveAction: 'Therefore, JomiGuard AI flags these cases for triaged human review by the Sub-Registrar and AC (Land) to examine parent deeds and possession, rather than auto-voiding transactions.',
+    falsePositiveAction: 'Therefore, LandSentry flags these cases for triaged human review by the Sub-Registrar and AC (Land) to examine parent deeds and possession, rather than auto-voiding transactions.',
 
     // ─── RAPID TRANSFERS ───
     rapidTransfersTitle: 'Rapid Succession Transfer (Velocity) Detector',
@@ -870,7 +870,7 @@ let currentLang = 'en';
 
 export function getLanguage() {
   if (typeof window !== 'undefined' && window.localStorage) {
-    const saved = localStorage.getItem('jomiguard_lang');
+    const saved = localStorage.getItem('landsentry_lang');
     if (saved === 'bn' || saved === 'en') {
       currentLang = saved;
     }
@@ -882,7 +882,7 @@ export function setLanguage(lang) {
   if (lang === 'bn' || lang === 'en') {
     currentLang = lang;
     if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem('jomiguard_lang', lang);
+      localStorage.setItem('landsentry_lang', lang);
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-04T20:57:04.879Z",
+  "generatedAt": "2026-12-08T15:28:03.516Z",
   "results": [
     {
       "id": "S-01",
@@ -14,7 +14,7 @@
       "title": "External network calls found in client code",
       "severity": "LOW",
       "status": "PASS",
-      "detail": "Google Fonts is requested from index.html (0 URL(s)). The page therefore contacts Google when online, which contradicts \"100% offline / zero external connections\" wording.\nOther URLs: none",
+      "detail": "Google Fonts is requested from index.html (0 URL(s)). The page therefore contacts Google when online, which contradicts \"100% offline / zero external connections\" wording.\nOther URLs: https://www.svgrepo.com/collection/dazzle-line-icons, https://www.facebook.com/wasi.fatin, https://www.linkedin.com/in/fatinsharhad, https://www.facebook.com/profile.php?id=100056908245917, https://www.instagram.com/tan.vir_uke, https://www.linkedin.com/in/md-tanvir-hossain-48554b298",
       "fix": "Self-host the Inter font files (put .woff2 in public/ and use @font-face), or reword the claim to \"no data is sent; fonts load from Google Fonts when online\"."
     },
     {
@@ -30,7 +30,7 @@
       "title": "Content-Security-Policy is defined",
       "severity": "LOW",
       "status": "PASS",
-      "detail": "No CSP <meta> tag or header found. The app also uses 68 inline event handlers (onclick=…), which a strict CSP would block, so a CSP needs 'unsafe-inline' for scripts unless the handlers are refactored.",
+      "detail": "No CSP <meta> tag or header found. The app also uses 71 inline event handlers (onclick=…), which a strict CSP would block, so a CSP needs 'unsafe-inline' for scripts unless the handlers are refactored.",
       "fix": "Add to <head>:  <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; worker-src blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'\">  (the cdnjs entries are only needed if you keep the PDF.js fallback; remove the Google entries if you self-host the fonts; test both npm run dev and the built version; tighten later by removing inline handlers). "
     },
     {
@@ -102,7 +102,7 @@
       "title": "Output escaping coverage in app.js (heuristic, see PART 3 for the real test)",
       "severity": "MEDIUM",
       "status": "INFO",
-      "detail": "62 template placeholders insert record/PDF-derived text; only 3 are wrapped in escHtml(). 59 candidates are not (some read internal values and are harmless). First lines: 547, 548, 637, 638, 880, 909, 1065, 1137, 1138, 1139, 1170, 1174, 1220, 1222, 1222, 1224, 1254, 1287, 1288, 1289, 1295, 1386, 1398, 1480, 1568, …",
+      "detail": "59 template placeholders insert record/PDF-derived text; only 3 are wrapped in escHtml(). 56 candidates are not (some read internal values and are harmless). First lines: 600, 601, 845, 874, 1030, 1103, 1104, 1105, 1136, 1140, 1186, 1188, 1188, 1190, 1220, 1253, 1254, 1255, 1261, 1351, 1363, 1445, 1533, 1536, 1536, …",
       "fix": "See PART 3 for the proven leaks, then fix with one of the strategies in SECURITY_AUDIT_REPORT.md."
     },
     {
@@ -142,7 +142,7 @@
       "title": "Decompression bomb: a 64 KB PDF stream that expands to 64 MB",
       "severity": "MEDIUM",
       "status": "PASS",
-      "detail": "Expanded 1029:1 in 443 ms, memory +189 MB, no output cap in inflate().\nBecause the upload limit is 15 MB, a crafted file could expand to many GB and freeze or crash the browser tab (self-DoS only; no server is involved).",
+      "detail": "Expanded 1029:1 in 447 ms, memory +185 MB, no output cap in inflate().\nBecause the upload limit is 15 MB, a crafted file could expand to many GB and freeze or crash the browser tab (self-DoS only; no server is involved).",
       "fix": "In pdfIngest.js inflate(): read the DecompressionStream in chunks and stop (throw) once the total exceeds e.g. 64 MB; also cap the number of streams processed."
     },
     {
@@ -190,7 +190,7 @@
       "title": "Rule engine stays fast with 30 000 transfers on one parcel",
       "severity": "LOW",
       "status": "PASS",
-      "detail": "took 60 ms",
+      "detail": "took 54 ms",
       "fix": "Avoid nested loops over transfers."
     },
     {
@@ -230,7 +230,7 @@
       "title": "CSV export keeps its structure when a typed value contains a double quote",
       "severity": "LOW",
       "status": "PASS",
-      "detail": "Expected 9 columns per row, got: 9. First row: \"alt-gen-4879htq\",\"PARCEL-MIRP-77,=cmd|x\",\"HIGH\",70,\"New\",\"Possible Double-Selling Conflict; Seller–Owner Chain Break\",\"REVIEWER-SYN-OFFICER-01\",\"2026",
+      "detail": "Expected 9 columns per row, got: 9. First row: \"alt-gen-3516l86\",\"PARCEL-MIRP-77,=cmd|x\",\"HIGH\",70,\"New\",\"Possible Double-Selling Conflict; Seller–Owner Chain Break\",\"REVIEWER-SYN-OFFICER-01\",\"2026",
       "fix": "See S-05 for the cell() helper."
     }
   ]

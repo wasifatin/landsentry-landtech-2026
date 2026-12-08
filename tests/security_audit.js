@@ -287,10 +287,10 @@ const mkFile = (bytes, name, type = 'application/pdf') => new File([Uint8Array.f
     try { const r = new LandRepository(); if (!Array.isArray(r.parcels) || !Array.isArray(r.deeds) || !Array.isArray(r.alerts)) bad.push(`${label}: state is not arrays after load`); }
     catch (e) { bad.push(`${label}: constructor threw ${e.message}`); }
   };
-  tryLoad('invalid JSON', () => { store.jomiguard_parcels = '{bad json'; store.jomiguard_deeds = '[[['; });
-  tryLoad('wrong types', () => { store.jomiguard_parcels = '"a string"'; store.jomiguard_deeds = '123'; });
-  tryLoad('null values', () => { store.jomiguard_parcels = 'null'; store.jomiguard_deeds = 'null'; });
-  tryLoad('prototype pollution attempt', () => { store.jomiguard_parcels = '[{"__proto__":{"polluted":"yes"},"id":"x"}]'; store.jomiguard_deeds = '[]'; store.jomiguard_settings = '{"__proto__":{"polluted":"yes"}}'; });
+  tryLoad('invalid JSON', () => { store.landsentry_parcels = '{bad json'; store.landsentry_deeds = '[[['; });
+  tryLoad('wrong types', () => { store.landsentry_parcels = '"a string"'; store.landsentry_deeds = '123'; });
+  tryLoad('null values', () => { store.landsentry_parcels = 'null'; store.landsentry_deeds = 'null'; });
+  tryLoad('prototype pollution attempt', () => { store.landsentry_parcels = '[{"__proto__":{"polluted":"yes"},"id":"x"}]'; store.landsentry_deeds = '[]'; store.landsentry_settings = '{"__proto__":{"polluted":"yes"}}'; });
   if (({}).polluted) bad.push('Object.prototype was polluted');
   rec('D-07', 'Corrupted or hostile localStorage data does not crash the app or pollute prototypes', 'MEDIUM', bad.length ? 'FAIL' : 'PASS', bad.join('\n'), 'Validate the loaded JSON (Array.isArray, expected keys) and fall back to an empty state on any problem.');
 }
@@ -432,9 +432,9 @@ try {
   const call = (label, fn) => { const from = captured.length; try { fn(); } catch (e) { jsErrors.push(label + ': ' + e.message); } collect(label, from); };
 
   for (const tab of ['parcels', 'integrity', 'double-selling', 'rapid-transfers', 'reconciliation', 'cases', 'methodology', 'overview']) call(`screen:${tab}`, () => window.appSwitchTab(tab));
-  for (const p of JSON.parse(store.jomiguard_parcels || '[]')) call('popup:parcel', () => window.appOpenParcel(p.id));
-  for (const a of JSON.parse(store.jomiguard_alerts || '[]')) call('popup:case', () => window.appOpenCaseModal(a.id));
-  for (const f of JSON.parse(store.jomiguard_fingerprints || '[]')) call('screen:integrity', () => { window.appSelectDoc(f.id); window.appSwitchTab('integrity'); });
+  for (const p of JSON.parse(store.landsentry_parcels || '[]')) call('popup:parcel', () => window.appOpenParcel(p.id));
+  for (const a of JSON.parse(store.landsentry_alerts || '[]')) call('popup:case', () => window.appOpenCaseModal(a.id));
+  for (const f of JSON.parse(store.landsentry_fingerprints || '[]')) call('screen:integrity', () => { window.appSelectDoc(f.id); window.appSwitchTab('integrity'); });
   call('popup:manual-intake', () => window.appOpenManualIntake());
   call('popup:pdf-import', () => window.appOpenPdfImport());
   call('screen:double-selling', () => window.appRunDoubleSellingScan());
