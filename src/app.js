@@ -2611,7 +2611,7 @@ function renderAboutSection() {
             <!-- Front Face: Photo, Name in bold and visible, Roleplay -->
             <div class="dev-flip-card-front">
               <div class="dev-photo-wrapper">
-                <img src="./public/assets/fatin_sharhad.jpg" alt="Fatin Sharhad" class="dev-card-photo" onerror="this.src='./src/assets/fatin_sharhad.jpg'" />
+                <img src="./assets/fatin_sharhad.jpg" alt="Fatin Sharhad" class="dev-card-photo" onerror="this.onerror=null;this.src='./public/assets/fatin_sharhad.jpg'" />
                 <div class="dev-photo-gradient"></div>
                 <div class="dev-card-chip">Lead Developer</div>
               </div>
@@ -2640,7 +2640,7 @@ function renderAboutSection() {
             <div class="dev-flip-card-back">
               <div class="dev-back-header">
                 <div class="dev-back-avatar-ring">
-                  <img src="./public/assets/fatin_sharhad.jpg" alt="Fatin Sharhad" class="dev-back-avatar" onerror="this.src='./src/assets/fatin_sharhad.jpg'" />
+                  <img src="./assets/fatin_sharhad.jpg" alt="Fatin Sharhad" class="dev-back-avatar" onerror="this.onerror=null;this.src='./public/assets/fatin_sharhad.jpg'" />
                 </div>
                 <h3 class="dev-back-name">Fatin Sharhad</h3>
                 <div class="dev-back-role">Developer</div>
@@ -2699,7 +2699,7 @@ function renderAboutSection() {
             <!-- Front Face: Photo, Name in bold and visible, Roleplay -->
             <div class="dev-flip-card-front">
               <div class="dev-photo-wrapper">
-                <img src="./public/assets/tanvir_hossain.jpg" alt="Md. Tanvir Hossain" class="dev-card-photo" onerror="this.src='./src/assets/tanvir_hossain.jpg'" />
+                <img src="./assets/tanvir_hossain.jpg" alt="Md. Tanvir Hossain" class="dev-card-photo" onerror="this.onerror=null;this.src='./public/assets/tanvir_hossain.jpg'" />
                 <div class="dev-photo-gradient"></div>
                 <div class="dev-card-chip">Technical Developer</div>
               </div>
@@ -2728,7 +2728,7 @@ function renderAboutSection() {
             <div class="dev-flip-card-back">
               <div class="dev-back-header">
                 <div class="dev-back-avatar-ring">
-                  <img src="./public/assets/tanvir_hossain.jpg" alt="Md. Tanvir Hossain" class="dev-back-avatar" onerror="this.src='./src/assets/tanvir_hossain.jpg'" />
+                  <img src="./assets/tanvir_hossain.jpg" alt="Md. Tanvir Hossain" class="dev-back-avatar" onerror="this.onerror=null;this.src='./public/assets/tanvir_hossain.jpg'" />
                 </div>
                 <h3 class="dev-back-name">Md. Tanvir Hossain</h3>
                 <div class="dev-back-role">Developer</div>
