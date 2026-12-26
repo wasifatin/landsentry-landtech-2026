@@ -1,3 +1,5 @@
+import {fieldLabel} from '../frontend/fields.js';
+import {warnings} from './review.js';
 import { formatRuleName, formatStatus, formatSeverity, evidenceText } from './format.js';
 import { PDFDocument } from 'pdf-lib';
 import { parcelEvidence, documentState, tr } from './transfers.js';
@@ -57,6 +59,7 @@ export async function downloadReport(p,a,logs) {
   await line(formatStatus(a.status)+' · '+a.assignedReviewerAlias);
   await line(tr('For review only. This report cannot establish ownership or fraud.','শুধু পর্যালোচনার জন্য। এটি মালিকানা বা জালিয়াতির প্রমাণ নয়।'));
   await line(tr('Risk and evidence','ঝুঁকি ও প্রমাণ'),true);
+  for(const flag of warnings(a)) await line(flag,true);
   for(const rule of a.rulesTriggered){
     await line('+'+rule.weight+'   '+formatRuleName(rule.name));
     for(const item of rule.evidence) await line('• '+evidenceText(item));
@@ -68,7 +71,7 @@ export async function downloadReport(p,a,logs) {
   await line(tr('Documents','নথিপত্র'),true);
   if(!data.docs.length) await line(tr('No independent fingerprint supplied.','তুলনার জন্য স্বতন্ত্র হ্যাশ পাওয়া যায়নি।'));
   for(const f of data.docs) await line([f.documentTitle,documentState(f),f.sourceFileSha256].filter(Boolean).join(' · '));
-  for(const v of p.versions||[]) for(const c of v.changes||[]) await line(v.deedNo+' · '+c.label+' · '+c.before+' → '+c.after);
+  for(const v of p.versions||[]) for(const c of v.changes||[]) await line(v.deedNo+' · '+fieldLabel(c.label)+' · '+c.before+' → '+c.after);
   await line(tr('Review history','পর্যালোচনার ইতিহাস'),true);
   await line(evidenceText(a.notes||'—'));
   for(const log of logs) await line([log.timestamp,log.actorAlias,log.details].join(' · '));

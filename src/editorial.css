@@ -129,3 +129,19 @@ body #tabContentContainer .nav-btn {flex-shrink:0;white-space:nowrap}
  body .header-buttons-row .svgIcon {display:none}
  .metric>span>span {display:none}
 }
+
+.review-flags {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.review-flags strong {padding:4px 8px;border-left:3px solid #f2b471;background:#493420;color:#ffe2b7;border-radius:4px;font-size:13px;line-height:1.55}
+td .review-flags {max-width:165px;margin-bottom:0;white-space:normal}
+.mobile-cases {display:none}
+@media(max-width:760px) {
+  .mobile-cases {display:grid;gap:12px;min-width:0}
+  .mobile-cases + .case-list-table {display:none!important}
+  .mobile-cases article {border:1px solid #466453;background:#14271f;border-radius:12px;padding:14px;overflow-wrap:anywhere;line-height:1.7}
+  .mobile-cases summary {padding:10px 0;color:var(--gold-primary);cursor:pointer}
+  .mobile-cases p {margin-bottom:8px;font-size:14px}
+  .mobile-cases button {width:100%}
+  .case-detail {overflow-wrap:anywhere}
+  .case-detail>div:first-child>div>div {flex-wrap:wrap}
+  .pdf-parsed-fields-grid {grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important}
+}

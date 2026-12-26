@@ -357,7 +357,14 @@ function parseLandFileLinesRaw(lines) {
       let m;
       if ((m = line.match(/^Deed Type\s+(.+)/i))) res.deed.type = m[1];
       else if ((m = line.match(/^Deed No\.?\s+(\S+)/i))) res.deed.no = m[1];
-      else if ((m = line.match(/^Registration Date\s+(.+)/i))) res.deed.date = isoDate(m[1]);
+      else if ((m = line.match(/^Parcel total\s+([\d.]+)/i))) res.deed.totalArea=Number(m[1]);
+      else if ((m = line.match(/^Registration sequence\s+(\d+)/i))) res.deed.sequence=Number(m[1]);
+      else if ((m = line.match(/^Authority basis\s+(Inheritance|Power of attorney)$/i))) res.deed.authority=m[1];
+      else if ((m = line.match(/^Registration Date\s+(.+)/i))) {
+        res.deed.date = isoDate(m[1]);
+        const time=m[1].match(/(?:T| )([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?/);
+        if(time) res.deed.timestamp=res.deed.date+'T'+time[0].slice(1);
+      }
       else if ((m = line.match(/^Seller\b.*?\)\s*(\S.*)$/i)) || (m = line.match(/^Seller\s+(\S.*)$/i))) res.deed.seller = m[1].trim();
       else if ((m = line.match(/^Buyer\b.*?\)\s*(\S.*)$/i)) || (m = line.match(/^Buyer\s+(\S.*)$/i))) res.deed.buyer = m[1].trim();
       else if ((m = line.match(/^District\s*\/\s*Mouza\s+(.+)/i))) {
@@ -401,8 +408,8 @@ function parseLandFileLinesRaw(lines) {
         res.nec.otherDeeds.push({ deedNo: m[1], buyer: m[2], date: m[3], status: m[4].toUpperCase() });
       } else if (/^Search result/i.test(line)) res.nec.note = line;
     } else if (section === 'chain') {
-      const m = line.match(/^(\d{4}-\d{2}-\d{2})\s+(\S+)\s+(\S+)\s+(DEED-\S+)$/i);
-      if (m) res.chain.push({ date: m[1], seller: m[2], buyer: m[3], deedNo: m[4] });
+      const m = line.match(/^(\d{4}-\d{2}-\d{2}(?:T\d\d:\d\d(?::\d\d)?)?)\s+(\S+)\s+(\S+)\s+(DEED-\S+)(?:\s+area=([\d.]+))?(?:\s+seq=(\d+))?$/i);
+      if (m) res.chain.push({ date: m[1], seller: m[2], buyer: m[3], deedNo: m[4], area:Number(m[5])||null, sequence:Number(m[6])||null });
     } else if (section === 'testsheet') {
       res.testSheet = res.testSheet || {};
       let m;

@@ -1,3 +1,4 @@
+import {fieldLabel as translateField} from '../frontend/fields.js';
 import { getLanguage } from '../i18n/translations.js';
 export const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -49,7 +50,7 @@ function comparison(parcel) {
           </tr></thead>
           <tbody>${diff.changes.map(c => `
             <tr style="border-bottom:1px solid var(--border-subtle);">
-              <td style="padding:6px 8px;color: var(--text-primary);font-weight:600;">${escHtml(c.label)}</td>
+              <td style="padding:6px 8px;color: var(--text-primary);font-weight:600;">${escHtml(translateField(c.label))}</td>
               <td style="padding:6px 8px;color:var(--zinc-300);" class="font-mono">${escHtml(c.before || '—')}</td>
               <td style="padding:6px 8px;color:var(--red-accent);font-weight:700;background:rgba(239,68,68,0.08);" class="font-mono">${escHtml(c.after || '—')}</td>
             </tr>`).join('')}

@@ -1,3 +1,4 @@
+import {indicators} from './review.js';
 import { escHtml } from '../components/UploadComparison.js';
 import { getLanguage, t } from '../i18n/translations.js';
 import { ui, repo, tabContainer, pageTitle, pageSubtitle, modalContainer } from './context.js';
@@ -100,7 +101,7 @@ export function renderParcelExplorer() {
               </div>
               <div>
                 <span style="color: var(--zinc-500);">${t('currentOwner')}</span>
-                <span class="font-mono" style="color: var(--gold-primary); margin-left: 4px;">${p.currentOwnerAlias}</span>
+                <span class="font-mono" style="color: var(--gold-primary); margin-left: 4px;">${formatStatus(p.currentOwnerAlias)}</span>
               </div>
               <div>
                 <span style="color: var(--zinc-500);">${t('associatedDeeds')}</span>
@@ -155,6 +156,9 @@ window.appOpenParcel = function(parcelId) {
         <button onclick="window.appCloseModal()" style="background:none;border:none;color:var(--zinc-400);cursor:pointer;display:flex;align-items:center;padding:4px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
 
+      ${indicators(alert)}
+      ${parcel.holdings?.length&&!parcel.ownershipDisputed?`<div class="holdings"><b>${getLanguage()==='bn'?'অবশিষ্ট জমি (শতক)':'Recorded balances (decimals)'}</b>
+        ${parcel.holdings.map(([person,amount])=>`<p>${escHtml(person)} · ${amount}</p>`).join('')}</div>`:''}
       <!-- Survey Generations Reconciliation Panel -->
       <div style="margin-bottom: 20px;">
         <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--zinc-400); margin-bottom: 8px;">

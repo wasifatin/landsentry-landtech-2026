@@ -2,7 +2,7 @@ import { formatRuleName, evidenceText } from './format.js';
 import { getLanguage, t } from '../i18n/translations.js';
 import { escHtml as e } from '../components/UploadComparison.js';
 import { repo, tabContainer, pageTitle, pageSubtitle } from './context.js';
-import { conflictingDeeds, checkRapidTransfers, reconciliationRows, fingerprintKey } from '../rules/riskEngine.js';
+import { transferOrder, conflictingDeeds, checkRapidTransfers, reconciliationRows, fingerprintKey } from '../rules/riskEngine.js';
 
 export const tr = (en,bn) => getLanguage()==='bn' ? bn : en;
 export function documentState(f) {
@@ -22,7 +22,7 @@ export function parcelEvidence(p) {
   for (const d of deeds) {
     if (!legs.some(l=>l.deedNo===d.deedNo)) legs.push({...d,eventDate:d.deedDate});
   }
-  legs.sort((a,b)=>String(a.eventDate).localeCompare(String(b.eventDate)));
+  legs.sort(transferOrder);
   const settings = repo.settings;
   return {legs,conflict,rows:reconciliationRows(p,repo.registrations,repo.mutations),
     docs:repo.fingerprints.filter(f=>fingerprintKey(f)===p.syntheticParcelKey),
@@ -63,6 +63,7 @@ export function investigation(p,a) {
     <button class="btn-gold" id="caseReport">${tr('Download PDF report','পিডিএফ প্রতিবেদন নিন')}</button></div>
     <h3>${tr('Ownership history','মালিকানা হস্তান্তরের ইতিহাস')}</h3>
     ${p.ownershipDisputed?'<p class="attention">'+tr('Ownership disputed · Review competing claims','মালিকানা নিয়ে বিরোধ · দাবিগুলো যাচাই করুন')+'</p>':''}
+    ${a.rulesTriggered.filter(r=>r.ruleId==='TITLE_REVIEW').map(r=>r.evidence.map(v=>'<p class="attention">'+e(evidenceText(v))+'</p>').join('')).join('')}
     ${branches(info)}
     <h3>${tr('Deed and mutation records','দলিল ও নামজারি')}</h3>${records(info.rows)}
     <h3>${tr('Document checks','নথি যাচাই')}</h3>

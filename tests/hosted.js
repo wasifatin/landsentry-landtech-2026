@@ -22,7 +22,7 @@ try {
     await page.click('#loginSubmitBtn');
     await page.waitForSelector('[data-phase="2"]');
     assert.equal(await page.isVisible('#loginError'),false,await page.innerText('#loginError'));
-    assert.equal(await page.locator('.metric strong').first().innerText(),'9');
+    assert.equal(await page.locator('.metric strong').first().innerText(),'14');
     assert.equal(await page.locator('#demoNoticeActive').count(),0);
   };
   await page.waitForSelector('#loginRoleTrigger');
@@ -59,7 +59,7 @@ try {
   await login();
   await page.click('[data-phase="2"]');
   await page.waitForSelector('[data-example^="8_"]');
-  assert.equal(await page.locator('[data-example]').count(),5);
+  assert.equal(await page.locator('[data-example]').count(),12);
   await page.click('[data-example^="8_"]');
   await page.waitForSelector('.branch');
   const download = page.waitForEvent('download');
@@ -72,6 +72,18 @@ try {
     await page.evaluate(()=>document.fonts.ready);
     for(const width of [390,820,1280]){
       await page.setViewportSize({width,height:850});
+      if(width===390){
+        await page.locator('.mobile-cases details summary').first().click();
+        await page.locator('.mobile-cases details[open] p').first().waitFor();
+        const cards=page.locator('.mobile-cases').first();
+        if(lang==='bn'){
+          const details=await cards.locator('details[open]').innerText();
+          assert.match(details,/জমির পরিমাণেও অমিল/);
+          assert.doesNotMatch(details,/Area also differs|vs registry volume/);
+        }
+        assert.ok(await cards.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        if(process.env.LS_CAPTURE) await page.screenshot({path:'dist/cards-'+lang+'.png'});
+      }
       await page.locator('.metric').first().hover();
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.waitForTimeout(400);
@@ -84,6 +96,25 @@ try {
   await page.click('[data-example^="7B_"]');
   await page.waitForSelector('#caseReport');
   assert.match(await page.innerText('#modalContainer'),/999/);
+  assert.match(await page.innerText('#modalContainer .review-flags'),/Amount changed.*Boundaries changed.*Hash mismatch/s);
+  await page.evaluate(()=>window.appCloseModal());
+  for(const [id,expected] of [['10',/FIRST-BUYER · 5/],['11',/Available 4/],['12',/Confirm registration order/],['13',/Inheritance/],['14',/Power of attorney/]]){
+    await page.click('[data-phase="2"]');
+    await page.click('[data-example^="'+id+'_"]');
+    await page.waitForSelector('#modalContainer .modal-content');
+    assert.match(await page.textContent('#modalContainer'),expected);
+    await page.evaluate(()=>window.appCloseModal());
+  }
+  await page.click('[data-phase="2"]');
+  await page.click('[data-example^="16_"]');
+  await page.waitForSelector('.duplicate-notice');
+  assert.equal(await page.locator('.metric strong').first().innerText(),'14');
+  await page.evaluate(()=>window.appCloseModal());
+  await page.click('[data-phase="2"]');
+  await page.click('[data-example^="15_"]');
+  await page.waitForSelector('#scanText',{timeout:120000});
+  assert.match(await page.inputValue('#scanText'),/জামিলা/);
+  await page.click('.scan-review .btn-secondary');
   await page.evaluate(()=>window.appCloseModal());
   await page.click('#btnOpenPdfImportModal');
   await page.setInputFiles('#pdfImportInput',{name:'synthetic.pdf',mimeType:'application/pdf',buffer:samplePdf(100)});

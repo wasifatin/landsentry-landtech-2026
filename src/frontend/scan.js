@@ -1,3 +1,4 @@
+import { fieldLabel } from './fields.js';
 import { tr } from './transfers.js';
 import { createWorker } from 'tesseract.js';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
@@ -15,7 +16,7 @@ function interpret(text) {
   return parsed;
 }
 
-async function recognize(file, progress, signal) {
+export async function recognize(file, progress, signal) {
   const task = getDocument({data:await file.arrayBuffer(), isEvalSupported:false,
     maxImageSize:24000000, useWasm:false});
   let worker;
@@ -30,7 +31,7 @@ async function recognize(file, progress, signal) {
     const pages = [];
     for (let i=1;i<=pdf.numPages;i++) {
       signal.throwIfAborted();
-      progress.textContent = 'Reading scanned page '+i+' of '+pdf.numPages+'…';
+      progress.textContent = tr('Reading scanned page '+i+' of '+pdf.numPages+'…','স্ক্যান পড়া হচ্ছে · '+i+' / '+pdf.numPages);
       const page = await pdf.getPage(i);
       const base = page.getViewport({scale:1});
       const viewport = page.getViewport({scale:Math.min(3,2600/Math.max(base.width,base.height))});
@@ -68,6 +69,7 @@ export function scanAndReview(file, manual = false) {
   document.body.append(dialog);
   dialog.showModal();
   const status = dialog.querySelector('p');
+  status.textContent=tr('Loading English and Bangla OCR…','বাংলা ও ইংরেজি ওসিআর চালু হচ্ছে…');
   const text = dialog.querySelector('textarea');
   const preview = dialog.querySelector('pre');
   const [cancel,save] = dialog.querySelectorAll('button');
@@ -81,7 +83,7 @@ export function scanAndReview(file, manual = false) {
     }
     cancel.textContent=tr('Cancel','বাতিল');
     save.textContent=manual ? tr('Fill manual form','ফর্মে তথ্য বসান') : tr('Import reviewed record','যাচাই করা নথি যোগ করুন');
-    cancel.onclick = () => finish({ok:false,extractor:'OCR',error:'Scan canceled. No record saved.'});
+    cancel.onclick = () => finish({ok:false,extractor:'OCR',error:tr('Scan canceled. No record saved.','স্ক্যান বাতিল হয়েছে। কোনো নথি সংরক্ষণ করা হয়নি।')});
     dialog.oncancel = e => { e.preventDefault(); cancel.click(); };
     function update() {
       const p = interpret(text.value);
@@ -89,8 +91,8 @@ export function scanAndReview(file, manual = false) {
       save.disabled = !p.ok || !(d.area>0) || !/^\d{4}-\d\d-\d\d$/.test(d.date) ||
         p.warnings.some(w=>w.includes('Registration date not found'));
       preview.textContent = save.disabled
-        ? 'Check required fields and date: '+p.missing.join(', ')
-        : [p.parcelKey,d.no,d.date,d.seller+' → '+d.buyer,'Plot '+d.plot,'Area '+d.area,...p.warnings].join('\n');
+        ? tr('Check required fields and date: ','তারিখ ও আবশ্যক তথ্য যাচাই করুন। ')+p.missing.map(fieldLabel).join(', ')
+        : [p.parcelKey,d.no,d.date,d.seller+' → '+d.buyer,tr('Plot ','দাগ ')+d.plot,tr('Area ','জমির পরিমাণ ')+d.area,...p.warnings.map(fieldLabel)].join('\n');
     }
     text.oninput = update;
     save.onclick = () => finish(interpret(text.value));
@@ -101,7 +103,7 @@ export function scanAndReview(file, manual = false) {
       status.textContent = tr('Check every name, date and number. English and Bangla field labels are supported.','প্রতিটি নাম, তারিখ ও সংখ্যা মিলিয়ে নিন। বাংলা ও ইংরেজি উভয় ভাষার তথ্য পড়া যায়।');
       update();
     }).catch(error=>{
-      status.textContent = 'Scan failed. '+error.message+' Use manual entry if needed.';
+      status.textContent = tr('Scan failed. '+error.message+' Use manual entry if needed.','স্ক্যান পড়া যায়নি। সর্বোচ্চ ১০ পৃষ্ঠা দিন বা হাতে তথ্য লিখুন।');
     });
   });
 }

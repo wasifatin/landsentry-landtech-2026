@@ -37,6 +37,9 @@ export function formatStatus(status) {
   if (!status) return '';
   if (getLanguage() === 'bn') {
     switch (status) {
+      case 'Unconfirmed': return 'নিশ্চিত নয়';
+      case 'Disputed': return 'বিরোধপূর্ণ';
+      case 'APPROVED': return 'অনুমোদিত';
       case 'New': return 'নতুন';
       case 'Under Review': return 'পর্যালোচনাধীন';
       case 'Resolved — No Issue Found':
@@ -72,6 +75,8 @@ export function formatStatus(status) {
 
 // Helper: Format Rule Names & Descriptions
 const RULE_I18N = {
+  'Seller balance exceeded':{bnName:'বিক্রেতার অংশের চেয়ে বেশি জমি বিক্রয়',bnDesc:'বিক্রেতার অবশিষ্ট জমির সঙ্গে বিক্রীত পরিমাণ মিলিয়ে দেখুন।'},
+  'Manual verification required':{bnName:'নথি হাতে যাচাই করুন',bnDesc:'নিবন্ধনের ক্রম বা বিক্রয়ক্ষমতার প্রমাণ যাচাই করুন।'},
   'Document discrepancy': {bnName:'নথিতে অমিল',bnDesc:'হ্যাশ, জমির পরিমাণ বা নথির আগের কপির সঙ্গে অমিল পাওয়া গেছে।'},
   'Possible Double-Selling Conflict': {
     bnName: 'সম্ভাব্য দ্বৈত-বিক্রয় সংক্রান্ত বিরোধ',
@@ -176,7 +181,27 @@ export function evidenceText(value) {
   const text=String(value);
   if(getLanguage()!=='bn') return text;
   if(text.startsWith('Heirs, powers of attorney')) return 'উত্তরাধিকার, আমমোক্তারনামা বা আদালতের আদেশ প্রযোজ্য কি না যাচাই করুন।';
-  return text.replace(/^Deed (.+): seller (.+), but the previous buyer was (.+)\.$/,'দলিল $1 · বিক্রেতা $2, আগের ক্রেতা ছিলেন $3।')
+  return text.replace('Confirm registration order','নিবন্ধনের ক্রম যাচাই করুন')
+    .replace('Confirm parties','ক্রেতা ও বিক্রেতার পরিচয় যাচাই করুন').replace('Confirm area','জমির পরিমাণ যাচাই করুন')
+    .replace('Power of attorney','আমমোক্তারনামা যাচাই করুন').replace('Inheritance','ওয়ারিশের সনদ ও অংশ যাচাই করুন')
+    .replace('Available ','অবশিষ্ট জমি ').replace('Sold ','বিক্রীত জমি ')
+    .replace(/^Leg (\d+): (.+) \((.+) -> (.+), Deed: (.+)\)$/,'হস্তান্তর $1 · $2 · $3 → $4 · দলিল $5')
+    .replace(/^Time Span: (\d+) days \(Configured Threshold: >= (\d+) transfers in (\d+) days\)$/,'ব্যবধান $1 দিন · নির্ধারিত সীমা $3 দিনে অন্তত $2টি হস্তান্তর')
+    .replace('Mutation references ','নামজারিতে উল্লেখিত দলিল ')
+    .replace('Buyer Alias Conflict: Registration lists','ক্রেতার নামে অমিল। নিবন্ধনে').replace('vs Mutation lists','ও নামজারিতে')
+    .replace('Mutation Dispute: AC Land records show active objection/caveat filed','নামজারিতে আপত্তি রয়েছে।')
+    .replace('Missing Cadastral Khatian linkage between Sub-Registry volume and AC Land mutation khatian.','নিবন্ধন ও নামজারি খতিয়ানের সংযোগ পাওয়া যায়নি।')
+    .replace('Scanned copy area','স্ক্যান কপিতে জমির পরিমাণ').replace('vs registry volume area','রেজিস্টারে জমির পরিমাণ')
+    .replace('Area Conflict: Registration recorded','জমির পরিমাণে অমিল। নিবন্ধনে').replace('vs Mutation recorded','ও নামজারিতে').replaceAll('Decimals','শতক')
+    .replace('Cadastral Generation Variance:','জরিপের তথ্যে অমিল।').replaceAll(' recorded ',' অনুযায়ী ').replace('Delta:','পার্থক্য').replaceAll(' dec ',' শতক ')
+    .replace('Consideration (BDT)','দলিলের মূল্য (টাকা)').replace('Boundaries','সীমানা')
+    .replace('Area also differs: scanned copy','জমির পরিমাণেও অমিল। স্ক্যান কপিতে')
+    .replace('vs registry volume','ও রেজিস্টারে').replace(/ dec\b/g,' শতক')
+    .replace('No pair of printed hashes available. Authenticity unverified.','তুলনার জন্য দুটি হ্যাশ পাওয়া যায়নি। সত্যতা যাচাই হয়নি।')
+    .replace('Both printed values match. No independent registry source was queried.','মুদ্রিত হ্যাশ দুটো মিলেছে। সরকারি রেজিস্টারে যাচাই হয়নি।')
+    .replace('Scanned-copy SHA-256 printed in the file does not match the registry archive reference hash.','স্ক্যান কপির মুদ্রিত হ্যাশে অমিল।')
+    .replace('Hash comparison checks against the stored reference only; it does not prove legal validity or ownership.','হ্যাশের তুলনা থেকে মালিকানা প্রমাণ হয় না।')
+    .replace(/^Deed (.+): seller (.+), but the previous buyer was (.+)\.$/,'দলিল $1 · বিক্রেতা $2, আগের ক্রেতা ছিলেন $3।')
     .replace(/^Deed (.+): (.+) to (.+) on (.+)$/,'দলিল $1 · $2 → $3 · $4')
     .replace('Sub-Registry Deed:','নিবন্ধিত দলিল:').replace('Registered:','নিবন্ধনের তারিখ:')
     .replace('AC Land Record: Not found in demo dataset (Pending mutation or separate jurisdiction archive)','নামজারির তথ্য পাওয়া যায়নি।')

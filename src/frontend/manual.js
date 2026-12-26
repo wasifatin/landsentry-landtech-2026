@@ -1,6 +1,7 @@
+import {validationMessage} from './fields.js';
 import { getLanguage, t } from '../i18n/translations.js';
 import { validateUploadedDocument } from '../repository/fileValidator.js';
-import { applyAction, modalContainer } from './context.js';
+import { applyAction, modalContainer, repo } from './context.js';
 import { switchTab } from './navigation.js';
 
 export function openManualIntakeModal() {
@@ -29,13 +30,13 @@ export function openManualIntakeModal() {
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'দাগ নম্বর (Plot / Dag No.) *' : 'Plot / Dag No. *'}
             </label>
-            <input type="text" id="intakePlotDag" required class="login-input font-mono" placeholder="e.g. 104" style="padding: 10px 12px; font-size: 13px;">
+            <input type="text" id="intakePlotDag" required class="login-input font-mono" placeholder="${lang==='bn'?'যেমন ১০৪':'e.g. 104'}" style="padding: 10px 12px; font-size: 13px;">
           </div>
           <div>
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'মৌজা (Mouza) *' : 'Mouza *'}
             </label>
-            <input type="text" id="intakeMouza" required class="login-input" placeholder="e.g. Tejgaon, Gulshan, Savar" style="padding: 10px 12px; font-size: 13px;">
+            <input type="text" id="intakeMouza" required class="login-input" placeholder="${lang==='bn'?'যেমন তেজগাঁও, গুলশান, সাভার':'e.g. Tejgaon, Gulshan, Savar'}" style="padding: 10px 12px; font-size: 13px;">
           </div>
         </div>
 
@@ -50,7 +51,7 @@ export function openManualIntakeModal() {
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'খতিয়ান নম্বর (Khatian Ref)' : 'Khatian Reference'}
             </label>
-            <input type="text" id="intakeKhatian" required class="login-input font-mono" placeholder="e.g. K-104 / RS-512" style="padding: 10px 12px; font-size: 13px;">
+            <input type="text" id="intakeKhatian" required class="login-input font-mono" placeholder="${lang==='bn'?'যেমন কে-১০৪ / আরএস-৫১২':'e.g. K-104 / RS-512'}" style="padding: 10px 12px; font-size: 13px;">
           </div>
         </div>
 
@@ -59,7 +60,7 @@ export function openManualIntakeModal() {
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'দলিল নম্বর (Deed No.) *' : 'Deed No. *'}
             </label>
-            <input type="text" id="intakeDeedNo" required class="login-input font-mono" placeholder="e.g. DEED-2026-9812" style="padding: 10px 12px; font-size: 13px;">
+            <input type="text" id="intakeDeedNo" required class="login-input font-mono" placeholder="${lang==='bn'?'যেমন দলিল-২০২৬-৯৮১২':'e.g. DEED-2026-9812'}" style="padding: 10px 12px; font-size: 13px;">
           </div>
           <div>
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
@@ -74,13 +75,13 @@ export function openManualIntakeModal() {
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'বিক্রেতার নাম / এলিয়াস (Seller) *' : 'Seller Alias / Name *'}
             </label>
-            <input type="text" id="intakeSeller" required class="login-input" placeholder="e.g. Rafiqul Islam" style="padding: 10px 12px; font-size: 13px;">
+            <input type="text" id="intakeSeller" required class="login-input" placeholder="${lang==='bn'?'যেমন রফিকুল ইসলাম':'e.g. Rafiqul Islam'}" style="padding: 10px 12px; font-size: 13px;">
           </div>
           <div>
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'গ্রহীতা / ক্রেতার নাম (Buyer) *' : 'Buyer / Transferee Alias *'}
             </label>
-            <input type="text" id="intakeBuyer" required class="login-input" placeholder="e.g. Anisur Rahman" style="padding: 10px 12px; font-size: 13px;">
+            <input type="text" id="intakeBuyer" required class="login-input" placeholder="${lang==='bn'?'যেমন আনিসুর রহমান':'e.g. Anisur Rahman'}" style="padding: 10px 12px; font-size: 13px;">
           </div>
         </div>
 
@@ -89,8 +90,21 @@ export function openManualIntakeModal() {
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'জমির পরিমাণ (ডেসিমেল / শতাংশ) *' : 'Conveyed Area (Decimals) *'}
             </label>
-            <input type="number" step="0.01" min="0.01" id="intakeArea" required class="login-input font-mono" placeholder="e.g. 10.50" style="padding: 10px 12px; font-size: 13px;">
+            <input type="number" step="0.01" min="0.01" id="intakeArea" required class="login-input font-mono" placeholder="${lang==='bn'?'যেমন ১০.৫০':'e.g. 10.50'}" style="padding: 10px 12px; font-size: 13px;">
           </div>
+          <label>${lang==='bn'?'দাগের মোট জমি (শতক)':'Total parcel area (decimals)'}
+            <input type="number" id="intakeTotal" class="login-input" min="0.01" step="0.01" placeholder="${lang==='bn'?'আংশিক বিক্রয়ে পূরণ করুন':'For partial sales'}">
+          </label>
+          <label>${lang==='bn'?'নিবন্ধন ক্রম':'Registration sequence'}
+            <input type="number" id="intakeSequence" class="login-input" min="1" step="1" placeholder="${lang==='bn'?'জানা থাকলে লিখুন':'If documented'}">
+          </label>
+          <label>${lang==='bn'?'বিক্রয়ের ভিত্তি':'Basis of sale'}
+            <select class="login-input" id="intakeAuthority">
+              <option value="">${lang==='bn'?'সরাসরি বিক্রয়':'Direct sale'}</option>
+              <option value="Inheritance">${lang==='bn'?'উত্তরাধিকার':'Inheritance'}</option>
+              <option value="Power of attorney">${lang==='bn'?'আমমোক্তারনামা':'Power of attorney'}</option>
+            </select>
+          </label>
           <div>
             <label style="font-size: 11px; font-weight: 700; color: var(--zinc-300); text-transform: uppercase; display: block; margin-bottom: 6px;">
               ${lang === 'bn' ? 'এসি ল্যান্ড নামজারি স্ট্যাটাস' : 'AC Land Mutation Status'}
@@ -167,12 +181,18 @@ window.appSubmitManualIntake = async function() {
     return;
   }
 
+  const totalArea=Number(document.getElementById('intakeTotal').value)||null;
+  const prior=repo.parcels.find(p=>String(p.plotDagNo).trim()===dag && p.demoMouza===mouza && p.demoDistrict===district);
+  if(prior && totalArea!==null && totalArea!==prior.declaredArea) {
+    alert(getLanguage()==='bn'?'নথিতে দাগের মোট জমির পরিমাণ ভিন্ন। মূল রেকর্ড যাচাই করুন।':'Parcel area differs from the recorded total. Check the original record.');
+    return;
+  }
   let docFile = null;
   if (fileInput && fileInput.files && fileInput.files[0]) {
     const file = fileInput.files[0];
     const validation = await validateUploadedDocument(file, docCategory);
     if (!validation.isValid) {
-      alert((getLanguage() === 'bn' ? 'ফাইল প্রত্যাখ্যাত: ' : 'File Rejected: ') + validation.error);
+      alert((getLanguage() === 'bn' ? 'ফাইল প্রত্যাখ্যাত: ' : 'File Rejected: ') + validationMessage(validation.error));
       return;
     }
     docFile = {
@@ -191,6 +211,9 @@ window.appSubmitManualIntake = async function() {
     seller: seller,
     buyer: buyer,
     area: area,
+    totalArea,
+    sequence: Number(document.getElementById('intakeSequence').value)||null,
+    authority:document.getElementById('intakeAuthority').value,
     mutationStatus: mutationStatus,
     docFile: docFile,
     docCategory: docCategory

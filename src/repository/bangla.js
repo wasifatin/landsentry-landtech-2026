@@ -6,7 +6,7 @@ const labels = {
   'জমির পরিমাণ':'Land Area Scanned Copy','দলিলের অবস্থা':'Deed Status',
   'নামজারি আদেশ':'AC Land Mutation','দলিলের সূত্র':'Deed Reference','নামজারিতে ক্রেতা':'Buyer on Mutation Record',
   'নামজারির পরিমাণ':'Area Mutated','নামজারির অবস্থা':'Mutation Status',
-  'খতিয়ান নম্বর':'Khatian','খতিয়ান নং':'Khatian','জেলা':'District','মৌজা':'Mouza'
+  'খতিয়ান নম্বর':'Khatian','খতিয়ান নং':'Khatian','জেলা':'District','মৌজা':'Mouza','মোজা':'Mouza'
 };
 export function normalizeLabel(input) {
   const line = input.normalize().trim().replace(/[০-৯]/g,n=>String(n.charCodeAt(0)-0x9e6));

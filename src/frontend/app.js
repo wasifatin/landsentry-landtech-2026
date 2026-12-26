@@ -144,7 +144,7 @@ function showLoginUI() {
 
   const roleSelectedText = document.getElementById('loginRoleSelectedText');
   if (roleSelectedText) {
-    roleSelectedText.textContent = 'Sub-Registrar';
+    roleSelectedText.textContent = document.querySelector('.droplet-option-title').textContent;
   }
 
   const dropletOptions = document.querySelectorAll('.login-droplet-option');
@@ -230,7 +230,7 @@ async function executeLogin() {
   button.disabled=false;
   if (!auth.success) {
     if (errDiv) {
-      errDiv.textContent = auth.message || 'Authentication failed. Please check credentials.';
+      errDiv.textContent = getLanguage()==='bn' ? (auth.message?.includes('example')?'নমুনা দলিল খোলা যায়নি। আবার চেষ্টা করুন।':'ভূমিকা, ব্যবহারকারীর নাম ও পাসওয়ার্ড যাচাই করুন।') : auth.message || 'Authentication failed. Please check credentials.';
       errDiv.style.display = 'block';
     }
     return;
@@ -307,7 +307,7 @@ function initLoginDropletDropdown() {
       // Update state
       nativeSelect.value = val;
       nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      if (selectedText) selectedText.textContent = val;
+      if (selectedText) selectedText.textContent = option.querySelector('.droplet-option-title').textContent;
 
       menu.querySelectorAll('.login-droplet-option').forEach(opt => {
         const isCurrent = opt === option;
@@ -550,6 +550,20 @@ export function updateLanguageUI() {
     if(node) node.textContent=bn?'প্রবেশ করুন':'Sign in';
   }
   setText('#btnLogout .sidebar-control-label','Sign out','সাইন আউট');
+  const roles=[
+    ['সাব-রেজিস্ট্রার','Deed registration and certification','দলিল নিবন্ধন ও সত্যায়ন'],
+    ['এসি ল্যান্ড কর্মকর্তা','Mutation records and applications','নামজারির নথি ও আবেদন'],
+    ['ভূমি নিরীক্ষক','Case review and oversight','কেস পর্যালোচনা ও তদারকি']
+  ];
+  document.querySelectorAll('.login-droplet-option').forEach((option,i)=>{
+    const title=bn?roles[i][0]:option.dataset.value;
+    option.querySelector('.droplet-option-title').textContent=title;
+    option.querySelector('.droplet-option-desc').textContent=roles[i][bn?2:1];
+    if(option.dataset.value===document.getElementById('loginRole').value)
+      document.getElementById('loginRoleSelectedText').textContent=title;
+  });
+  document.getElementById('loginUsername').placeholder=bn?'ব্যবহারকারীর নাম লিখুন':'Enter username';
+  document.getElementById('loginPassword').placeholder=bn?'পাসওয়ার্ড লিখুন':'Enter password';
   setText('#loginLanguage','বাংলা','English');
   setText('#btnOpenPdfImportModal span','Import PDF','পিডিএফ যোগ করুন');
   if (currentLangLabel) {

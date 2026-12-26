@@ -1,3 +1,4 @@
+import { indicators, mobileCases } from './review.js';
 import { investigation, tr } from './transfers.js';
 import { renderTamperDiffPanel } from '../components/UploadComparison.js';
 import { getLanguage, t } from '../i18n/translations.js';
@@ -85,7 +86,8 @@ export function renderCaseManagement() {
       </div>
 
       <div style="overflow-x: auto;">
-        <table class="enterprise-table">
+        ${mobileCases(alerts)}
+        <table class="case-list-table enterprise-table">
           <thead>
             <tr>
               <th>${t('caseId')}</th>
@@ -110,7 +112,7 @@ export function renderCaseManagement() {
             ` : alerts.map(a => `
               <tr>
                 <td class="font-mono" style="color: var(--gold-primary); font-weight: 700;">${a.id}</td>
-                <td class="font-mono" style="font-weight: 600; color: var(--gold-primary);">${a.syntheticParcelKey}</td>
+                <td class="font-mono" style="font-weight: 600; color: var(--gold-primary);">${a.syntheticParcelKey}${indicators(a,true)}</td>
                 <td>
                   <div style="display: flex; flex-direction: column; gap: 2px;">
                     ${a.rulesTriggered.map(r => `
@@ -178,7 +180,7 @@ window.appOpenCaseModal = function(caseId) {
         <button onclick="window.appCloseModal()" style="background:none;border:none;color:var(--zinc-400);cursor:pointer;display:flex;align-items:center;padding:4px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
 
-      <!-- Transparent Score Breakdown -->
+      ${indicators(alert)}
       <div style="background: var(--surface-0); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px; margin-bottom: 20px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
           <h4 style="font-size: 13px; text-transform: uppercase; font-weight: 700; color: var(--zinc-300);">

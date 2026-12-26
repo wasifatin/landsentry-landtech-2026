@@ -1,3 +1,4 @@
+import {validationMessage} from './fields.js';
 import { validateUploadedDocument } from '../repository/fileValidator.js';
 import { ui, repo, applyAction } from './context.js';
 import { updateBadge, renderView } from './navigation.js';
@@ -153,7 +154,7 @@ export function attachUnitUploadHandler(unitId) {
               <span><svg viewBox="0 0 24 24" fill="none" stroke="var(--red-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
               <span>Upload Rejected: File is Not Legitimate</span>
             </div>
-            <div>${result.error}</div>
+            <div>${validationMessage(result.error)}</div>
           </div>
         `;
       }

@@ -1,3 +1,4 @@
+import { indicators, mobileCases } from './review.js';
 import { reconciliationRows } from '../rules/riskEngine.js';
 import { getLanguage, t } from '../i18n/translations.js';
 import { repo, tabContainer, pageTitle, pageSubtitle } from './context.js';
@@ -44,7 +45,8 @@ function renderOverviewAlertsTable(alerts) {
     </div>
 
     <div style="overflow-x: auto;">
-      <table class="enterprise-table priority-table">
+      ${mobileCases(alerts)}
+        <table class="case-list-table enterprise-table priority-table">
         <thead>
           <tr>
             <th>${t('parcelKey')}</th>
@@ -63,7 +65,7 @@ function renderOverviewAlertsTable(alerts) {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px;opacity:0.5;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
                 </div>
                 <div style="font-weight: 700; color: var(--text-primary); font-size: 14px;">${lang === 'bn' ? 'কোনো সক্রিয় অসঙ্গতি সংকেত নেই' : 'No Active Discrepancy Alerts'}</div>
-                <div style="font-size: 12px; margin-top: 4px; color: var(--zinc-500);">${lang === 'bn' ? 'সমস্ত রেকর্ড সমন্বিত ও ত্রুটিমুক্ত, অথবা উপরে পিডিএফ ফাইল ড্রপ করে বিশ্লেষণ শুরু করুন।' : 'All land records are verified clean. Drop a land-file PDF above to begin automated triage.'}</div>
+                <div style="font-size: 12px; margin-top: 4px; color: var(--zinc-500);">${lang === 'bn' ? 'নতুন নথি যাচাই করতে পিডিএফ যোগ করুন।' : 'No checks require attention. Import a PDF to review another record.'}</div>
               </td>
             </tr>
           ` : alerts.map(a => `
@@ -71,7 +73,7 @@ function renderOverviewAlertsTable(alerts) {
               <td class="font-mono" style="font-weight: 600;">
                 <a href="javascript:void(0)" onclick="window.appOpenParcel('${a.parcelId}')" style="color: var(--gold-primary); text-decoration: none;">
                   ${a.syntheticParcelKey}
-                </a><small class="case-ref">${a.id}</small>
+                </a><small class="case-ref">${a.id}</small>${indicators(a,true)}
               </td>
               <td>
                 <div style="font-weight: 600; color: var(--text-primary);">${formatRuleName(a.rulesTriggered[0]?.name) || t('discrepancySignal')}</div>

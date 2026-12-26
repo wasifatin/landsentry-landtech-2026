@@ -12,10 +12,12 @@ export function readSamples() {
     const response=await fetch(item.url);
     if (!response.ok) throw new Error(item.id);
     const file=new File([await response.blob()],item.id+'.pdf',{type:'application/pdf'});
+    // A scan always needs human confirmation before it becomes a record.
+    if(item.id.startsWith('15_')) return {...item,file};
     const result=await validateUploadedDocument(file,'Example');
     const parsed=await parseLandFilePdf(file);
     if(!result.isValid || !parsed.ok) throw new Error(item.id);
-    return {...item,parsed,doc:result.document};
+    return {...item,parsed,doc:result.document,file:item.id.startsWith('16_')?file:null};
   })).catch(error=>{pending=null;throw error;});
   return pending;
 }
@@ -25,7 +27,7 @@ export async function loadExamples(user) {
   const data=new LandRepository();
   data.settings.currentReviewerRole=user.role;
   data.settings.reviewerAlias=user.username;
-  for(const item of samples) data.importParsedLandFile(item.parsed,item.doc,{recalc:false});
+  for(const item of samples) if(item.parsed) data.importParsedLandFile(item.parsed,item.doc,{recalc:false});
   data.recalculateAllAlerts();
   return data;
 }
@@ -73,7 +75,14 @@ export function mountScenarios(refresh) {
             Object.assign(repo,sample);
             refresh();
           }
-          showFile(item);
+          if(item.file) {
+            window.appOpenPdfImport();
+            const input=document.querySelector('#pdfImportInput');
+            const transfer=new DataTransfer();
+            transfer.items.add(item.file);
+            input.files=transfer.files;
+            input.dispatchEvent(new Event('change'));
+          } else showFile(item);
         };
         row.append(view,link);list.append(row);
       }

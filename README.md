@@ -12,14 +12,26 @@ LandSentry helps land officers in Bangladesh spot competing sales and discrepanc
 
 ## Try the demo
 
-1. Select a reviewer role and sign in with the prefilled details. The dashboard opens with ten example PDFs covering nine parcels.
+1. Select a reviewer role and sign in with the prefilled details. The dashboard opens with 17 example PDFs and 14 preloaded parcels. File 15 waits for OCR review before import.
 2. Choose **Phase 2 → 8 · Competing sales**. Follow the branches from one seller to two buyers. Compare the result with **9 · Sequential resale**.
 3. Open **7A · Original copy**, then review **7B · Revised copy**. The amount changes from BDT 2,450,000 to BDT 3,850,000 and the eastern boundary changes from Lane 4 to Plot 999.
 4. Switch between English and বাংলা and download the case report before refreshing.
 
-[Download all ten examples](https://landsentrywasifatin.vercel.app/samples/LandSentry-examples.zip) · [Browse individual PDFs](demo-examples)
+[Download all 17 examples](https://landsentrywasifatin.vercel.app/samples/LandSentry-examples.zip) · [Browse individual PDFs](demo-examples)
 
 The dev server and production build generate the ZIP from the listed PDFs in `demo-examples/`. Restart the dev server after replacing a file.
+
+### Seven additional Phase 2 demonstrations
+
+| File | Demonstration | Expected outcome with default settings |
+| --- | --- | --- |
+| [10](demo-examples/10_PARTIAL_SALES_land_file.pdf) | Two five-decimal sales out of ten | 0 points. Open the parcel to see each buyer’s balance. |
+| [11](demo-examples/11_EXCESS_SALE_land_file.pdf) | Six decimals sold, then five more out of ten | 70 points for competing sales and insufficient remaining area. |
+| [12](demo-examples/12_SAME_DAY_land_file.pdf) | Two transfers on one day with no sequence | 0 points and a manual review request. The owner stays unconfirmed. |
+| [13](demo-examples/13_INHERITANCE_land_file.pdf) | Inheritance claim | Verify succession and shares manually. |
+| [14](demo-examples/14_POWER_OF_ATTORNEY_land_file.pdf) | Representative acting for an owner | Verify the instrument and scope of authority manually. |
+| [15](demo-examples/15_BANGLA_SCAN_land_file.pdf) | Image-only Bangla deed | Inspect recognized fields against the PDF before saving. |
+| [16](demo-examples/16_DUPLICATE_COPY_land_file.pdf) | Byte-identical copy of file 9 | No extra sale, version or parcel. |
 
 ## How LandSentry assesses risk
 
@@ -28,7 +40,7 @@ LandSentry groups records by parcel, compares deeds with mutation records and fo
 | Rule | What prompts review | Default points |
 | --- | --- | ---: |
 | Competing sales | Registered sales suggest overlapping claims by different buyers | 40 |
-| Seller–owner chain break | The seller differs from the previous recorded buyer | 30 |
+| Seller balance exceeded | The seller has insufficient recorded area for the transfer | 30 |
 | Document discrepancy | Hashes, recorded areas or fields in different copies disagree | 25 |
 | Registration–mutation discrepancy | The mutation is missing, disputed or inconsistent with the deed | 20 |
 | Rapid transfers | At least three transfers occur within 90 days | 15 |
@@ -36,7 +48,11 @@ LandSentry groups records by parcel, compares deeds with mutation records and fo
 
 **Low (0–29)** calls for routine monitoring. **Medium (30–59)** calls for additional verification. **High (60–100)** calls for priority review. For example, competing sales and a broken ownership chain produce a score of **70** at the default weights.
 
-Inheritance, powers of attorney, court orders and complex ownership shares require human interpretation. When material evidence changes, a resolved case can reopen while retaining the earlier decision and notes.
+**Review flags are independent of the total.** File 7B scores 25 yet flags a printed hash mismatch. When compared with 7A, it also highlights changes to the amount and boundaries. A zero-point review request is possible when evidence is incomplete.
+
+The first recorded seller starts with the declared parcel total. For a partial sale, enter the full area separately from the area sold. Each valid transfer debits the seller and credits the buyer. The calculation assumes a complete history and consistent party identifiers. It cannot identify physical overlap between two portions from area alone.
+
+For same-day events, use documented registration sequence numbers. A complete set of distinct timestamps also establishes order. When neither is available, ownership inference stops for manual review. Inheritance, powers of attorney, court orders and complex ownership shares require human interpretation. When material evidence changes, a resolved case can reopen while retaining the earlier decision and notes.
 
 ## Import and verify documents
 
@@ -89,6 +105,7 @@ The importer leaves browser storage intact. It rejects the entire import if it f
 | `npm run test:browser` | Exercise the local development server in Edge with an isolated database |
 | `npm run build` then `npm run preview` | Preview the local edition with the Node.js API |
 | `npm run test:browser -- --preview` | Test the local production build after building it |
+| `npm run test:ocr` | Compare 11 fields across five simulated OCR inputs in Edge |
 | `npm run test:demo` | Build and test the static edition, including OCR and clearing records on reload |
 | `npm run build:demo` | Generate the public Vercel site in `dist/` |
 
@@ -142,7 +159,11 @@ After placing fifth in Round 1, the team extended the prototype in six areas.
 
 #### Finals update — Example library and sign-in
 
-The public edition now fills in a separate example account for each role. The earlier scenario shortcuts were replaced with downloadable files processed by the same parser as uploads. The library includes the five original Phase 1 PDFs and five six-page Phase 2 examples. The dashboard uses a compact mobile layout with revised Bangla labels and hover styles that keep text visible.
+The public edition now fills in a separate example account for each role. The earlier scenario shortcuts were replaced with downloadable files processed by the same parser as uploads. The library started with five original Phase 1 PDFs and five six-page Phase 2 examples. The dashboard uses a compact mobile layout with revised Bangla labels and hover styles that keep text visible.
+
+#### Finals follow-up — Ownership review and mobile investigations
+
+Seven additional files exercise split and excess transfers, unknown registration order, authority documents, OCR and duplicate detection. Case views and reports highlight document changes separately from the numerical score. On small screens, the overview and case list show expandable evidence cards. Bangla labels now cover sign-in roles, manual entry, OCR progress, file checks and comparison fields. Names, identifiers and original source text are preserved.
 
 ## Finals verification
 
@@ -150,11 +171,25 @@ The public edition now fills in a separate example account for each role. The ea
 | --- | --- |
 | Original competition PDFs | 34 checks passed. The five scores matched 100, 30, 55, 10 and 0. |
 | Combined PDF acceptance suite | 42 checks passed, including the seller mismatch and competing sales cases. |
-| Regression and additional scenarios | 14 tests passed. The synthetic unexpected-seller and forked-chain PDFs scored 30 and 85. |
+| Regression and additional scenarios | 19 tests passed. The synthetic unexpected-seller and forked-chain PDFs scored 30 and 85. |
 | Local development and preview | Edge passed navigation at 1366 and 390 pixels, sign-in, OCR correction, migration, reload and bilingual PDF export. |
 | Public demo build | Edge passed case review, PDF export, synthetic intake, OCR and reset without a reviewer API. |
 
-The [Phase 2 generator](tests/generate-phase2.js) creates fictional test records. Files 7A and 7B must be imported in that order to reproduce the field comparison. The image-only OCR test used English text. Separate tests covered Bangla labels and numerals. Accuracy on real Bangla scans remains unmeasured.
+The [Phase 2 generator](tests/generate-phase2.js) creates fictional test records. Files 7A and 7B must be imported in that order to reproduce the field comparison. Run `node tests/generate-phase2.js --new` to rebuild examples 10–14 and 16. Use `node tests/ocr-benchmark.js --generate` for file 15.
+
+### Simulated Bangla OCR benchmark
+
+The [benchmark](tests/ocr-benchmark.js) compares the parcel key, deed number, date, seller, buyer, district, mouza, plot, khatian, area and deed status against known values after parsing and before manual edits. Each variant uses the same fictional record.
+
+| Simulated input | Exact field matches | Fields requiring correction |
+| --- | ---: | --- |
+| Clean | 11/11 | None |
+| Two-pixel blur | 10/11 | Parcel key |
+| Four-degree skew | 10/11 | Deed number |
+| English and Bangla labels | 11/11 | None |
+| Overlapping stamp | 9/11 | Seller and buyer |
+
+**51 of 55 fields matched (92.7%)** in this controlled run. Repeated variants of one layout cannot establish accuracy on real deeds. A reviewer must verify identifiers and names, even when the parser accepts them.
 
 ## Dependencies and licenses
 

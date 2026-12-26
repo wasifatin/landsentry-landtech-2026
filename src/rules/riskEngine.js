@@ -21,7 +21,7 @@ export function checkDoubleSelling(parcel, deeds, weight = 40) {
 export function conflictingDeeds(parcel, deeds) {
   const sales = deeds.filter(d => d.syntheticParcelKey === parcel.syntheticParcelKey &&
     d.saleStatus === 'REGISTERED' && d.buyerAlias)
-    .sort((a,b) => String(a.deedDate).localeCompare(String(b.deedDate)));
+    .sort(transferOrder);
   const conflicts = new Set();
   const sellers = new Map();
   for (const sale of sales) {
@@ -75,7 +75,7 @@ export function checkDocumentIntegrity(parcel, fingerprints, weight = 25) {
 export function checkRapidTransfers(parcel, transfers, countThreshold = 3, windowDays = 90, weight = 15) {
   const parcelTransfers = transfers
     .filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey && Number.isFinite(Date.parse(t.eventDate)))
-    .sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime());
+    .sort(transferOrder);
 
   if (parcelTransfers.length < countThreshold) {
     return null;
@@ -195,48 +195,77 @@ export function checkMissingFields(parcel, mutations, weight = 10) {
   return null;
 }
 
-export function checkSellerOwnership(parcel, transfers, weight = 30) {
-  const parcelTransfers = transfers
-    .filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey)
-    .sort((a, b) => {
-      const da = new Date(a.eventDate).getTime();
-      const db = new Date(b.eventDate).getTime();
-      return da - db;
-    });
+const dateOf = t => String(t.timestamp || t.eventDate || t.deedDate || '');
+const numberOf = t => t.deedNo || t.deedId || '';
+export function transferOrder(a,b) {
+  return dateOf(a).slice(0,10).localeCompare(dateOf(b).slice(0,10)) ||
+    (Number(a.sequence)||0)-(Number(b.sequence)||0) ||
+    dateOf(a).localeCompare(dateOf(b)) ||
+    String(numberOf(a)).localeCompare(String(numberOf(b))) ||
+    String(a.sellerAlias).localeCompare(String(b.sellerAlias)) ||
+    String(a.buyerAlias).localeCompare(String(b.buyerAlias));
+}
 
-  if (parcelTransfers.length < 2) return null;
-
-  const violations = [];
-  for (let i = 1; i < parcelTransfers.length; i++) {
-    const prev = parcelTransfers[i - 1];
-    const curr = parcelTransfers[i];
-    if (typeof curr.sellerAlias !== 'string' || !curr.sellerAlias.trim()) continue;
-    if (curr.sellerAlias !== prev.buyerAlias) {
-      violations.push({
-        deedNo: curr.deedNo || curr.deedId,
-        seller: curr.sellerAlias,
-        expectedSeller: prev.buyerAlias,
-        date: curr.eventDate
-      });
+// Balances cover recorded interests only. Stop inferring title at an uncertain link.
+export function assessTitle(parcel, transfers, weight=30) {
+  const events=transfers.filter(t=>t.syntheticParcelKey===parcel.syntheticParcelKey).sort(transferOrder);
+  const days=new Map();
+  for(const t of events) {
+    const day=dateOf(t).slice(0,10);
+    if(!days.has(day)) days.set(day,[]);
+    days.get(day).push(t);
+  }
+  const balances=new Map(), issues=[], review=[];
+  const size=Number(parcel.declaredArea);
+  const precision=n=>Math.round(n*1e6)/1e6;
+  let uncertain=false;
+  for(const [day,rows] of days) {
+    if(rows.length>1) {
+      const sequenced=rows.every(t=>Number.isSafeInteger(t.sequence)&&t.sequence>0) &&
+        new Set(rows.map(t=>t.sequence)).size===rows.length;
+      const timed=rows.every(t=>dateOf(t).includes('T')&&Number.isFinite(Date.parse(dateOf(t)))) &&
+        new Set(rows.map(t=>Date.parse(dateOf(t)))).size===rows.length;
+      if(sequenced) rows.sort((a,b)=>a.sequence-b.sequence);
+      else if(timed) rows.sort((a,b)=>Date.parse(dateOf(a))-Date.parse(dateOf(b)));
+      else {
+        review.push('Confirm registration order · '+day+' · '+rows.map(numberOf).join(', '));
+        uncertain=true;
+      }
+    }
+    for(const t of rows) {
+      const seller=t.sellerAlias, buyer=t.buyerAlias;
+      if(t.authority) {
+        review.push(t.authority+' · '+numberOf(t));
+        uncertain=true;
+      }
+      if(uncertain) continue;
+      if(typeof seller!=='string'||!seller.trim()||!buyer) {
+        review.push('Confirm parties · '+numberOf(t)); uncertain=true; continue;
+      }
+      if(!balances.size) balances.set(seller,size);
+      const available=balances.get(seller)||0;
+      const area=Number(t.area??t.conveyedAreaDecimal??size);
+      if(!(area>0)||!Number.isFinite(area)) {
+        review.push('Confirm area · '+numberOf(t)); uncertain=true; continue;
+      }
+      if(precision(area-available)>0) {
+        issues.push([numberOf(t),seller,'Available '+available,'Sold '+area].join(' · '));
+        continue;
+      }
+      balances.set(seller,precision(available-area));
+      balances.set(buyer,precision((balances.get(buyer)||0)+area));
     }
   }
+  const rules=[];
+  if(issues.length) rules.push({triggered:true,ruleId:'SELLER_NOT_OWNER',name:'Seller balance exceeded',
+    description:'The seller conveyed more than their recorded balance in decimals. Verify the title history.',weight,evidence:issues});
+  if(review.length) rules.push({ruleId:'TITLE_REVIEW',name:'Manual verification required',
+    description:'Check the registration sequence or authority documents before inferring ownership.',weight:0,evidence:review});
+  return {rules,balances:rules.length?[]:[...balances].filter(([,area])=>area>0)};
+}
 
-  if (violations.length > 0) {
-    const evidence = violations.map(v =>
-      `Deed ${v.deedNo}: seller ${v.seller}, but the previous buyer was ${v.expectedSeller}.`
-    );
-    evidence.push('Heirs, powers of attorney and court orders are not modelled, so a flagged sale needs human review.');
-    return {
-      triggered: true,
-      ruleId: 'SELLER_NOT_OWNER',
-      name: 'Seller–Owner Chain Break',
-      weight,
-      description: `${violations.length} transfer(s) where the seller does not match the previous buyer in the chain of title for parcel ${parcel.syntheticParcelKey}.`,
-      evidence
-    };
-  }
-
-  return null;
+export function checkSellerOwnership(parcel,transfers,weight=30) {
+  return assessTitle(parcel,transfers,weight).rules.find(r=>r.ruleId==='SELLER_NOT_OWNER')||null;
 }
 
 export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, registrations, mutations, settings) {
@@ -286,9 +315,9 @@ export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, regis
   }
 
   // 6. Seller–Owner Chain Break
-  const sellerOwner = checkSellerOwnership(parcel, transfers, settings.weightSellerNotOwner ?? 30);
-  if (sellerOwner) {
-    rulesTriggered.push(sellerOwner);
+  const title = assessTitle(parcel, transfers, settings.weightSellerNotOwner ?? 30);
+  if (title.rules.length) {
+    rulesTriggered.push(...title.rules);
     const relatedTransfers = transfers.filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey);
     relatedTransfers.forEach(t => evidenceRefs.push(t.deedId || t.deedNo));
   }
@@ -298,7 +327,7 @@ export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, regis
   const severity = calculateSeverity(score);
 
   return {
-    rulesTriggered,
+    rulesTriggered, balances:title.balances,
     score,
     severity,
     evidenceRefs: Array.from(new Set(evidenceRefs))

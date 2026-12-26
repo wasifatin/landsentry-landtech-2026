@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { mkdirSync,writeFileSync } from 'node:fs';
+import { mkdirSync,writeFileSync,copyFileSync } from 'node:fs';
 import {createHash} from 'node:crypto';
 import {parseLandFilePdf} from '../src/repository/pdfIngest.js';
 import {LandRepository} from '../src/repository/storage.js';
@@ -14,9 +14,18 @@ for (const [id,scenario,points,reason] of [
  ['7A','REFERENCE_COPY',0,'Import this file before 7B. This first copy is a comparison baseline only.'],
  ['7B','ALTERED_COPY',25,'Compare the amount, east boundary and printed hashes against file 7A.'],
  ['8','FORKED_CHAIN',85,'The same seller transfers the full plot twice. Three sales occur in 20 days.'],
+ ['10','PARTIAL_SALES',0,'Each buyer receives five decimals. Together they account for the ten-decimal parcel.'],
+ ['11','EXCESS_SALE',70,'The first buyer received six decimals. The next five exceed the remaining four.'],
+ ['12','SAME_DAY',0,'Both transfers share a date. Obtain registration sequence numbers before assigning title.'],
+ ['13','INHERITANCE',0,'Review the succession documents and each heir interest before drawing conclusions.'],
+ ['14','POWER_OF_ATTORNEY',0,'Check the representative authority and the scope of the instrument.'],
  ['9','LAWFUL_RESALE',0,'Each seller is the previous buyer. Two sequential sales do not conflict.']
 ]) {
- const n=200+Number(id[0]), key='PARCEL-SYN-DH-'+n, no='DEED-SYN-2026-'+n;
+ const extra=Number(id)>=10;
+ if(process.argv.includes('--new')&&!extra) continue;
+ const split=['10','11'].includes(id);
+ const amount=split?'5.00 decimal':'10.00 decimal';
+ const n=200+(extra?Number(id):Number(id[0])), key='PARCEL-SYN-DH-'+n, no='DEED-SYN-2026-'+n;
  const changed=id==='7B', seller='SELLER-SYN-'+n, buyer='BUYER-SYN-'+n;
  const hash=digest(no+'|2450000|Lane 4');
  const doc=await PDFDocument.create();
@@ -47,8 +56,10 @@ for (const [id,scenario,points,reason] of [
  row('Registration Date','2026-04-11');row('Seller (Alias)',seller);row('Buyer (Alias)',buyer);
  row('District / Mouza','Dhaka / Mouza-SYN-Mirpur');
  row('Plot (Dag) No. / Khatian',(n+500)+' / K-SYN-'+n);
- row('Land Area per this Scanned Copy','10.00 decimal');row('Deed Status','REGISTERED');
- row('Registry Volume Reference Area','10.00 decimal');
+ if(split) row('Parcel total','10 decimal');
+ if(id==='13'||id==='14') row('Authority basis',id==='13'?'Inheritance':'Power of attorney');
+ row('Land Area per this Scanned Copy',amount);row('Deed Status','REGISTERED');
+ row('Registry Volume Reference Area',amount);
  row('Consideration Amount (BDT)',changed?'3,850,000':'2,450,000');
  row('Boundary (East)',changed?'Plot 999':'Lane 4');row('Boundary (West)','Canal');
  row('Boundary (North)','Plot '+(n+501));row('Boundary (South)','Public road');
@@ -60,16 +71,20 @@ for (const [id,scenario,points,reason] of [
  line('Survey generations are consistent.');
  section('AC Land Mutation Order Sheet');
  row('Mutation Case No.','MUT-SYN-'+n+'/2026');row('Deed Reference',no);
- row('Buyer on Mutation Record',buyer);row('Area Mutated','10.00 decimal');
+ row('Buyer on Mutation Record',buyer);row('Area Mutated',amount);
  row('Mutation Status','MUTATION_APPROVED');row('DCR (Reference)','DCR-SYN-'+n);
  section('Non-Encumbrance Certificate / Form 52 Search');
  const other='DEED-SYN-2026-'+n+'B';
- if(id==='8') {
+ if(split) line(other+'    FIRST-BUYER    2026-01-01    REGISTERED');
+ else if(id==='8') {
   line('Additional registered deed    /    buyer    /    date    /    status');
   line(other+'    SECOND-BUYER    2026-04-21    REGISTERED');
  } else line('Search result: no competing registered deed found for this parcel.');
  section('Chain of Title / Baya Dalil');
  line('Date                      Seller                         Buyer                         Deed');
+ if(split) line('2026-01-01    '+seller+'    FIRST-BUYER    '+other+'    area='+(id==='10'?5:6));
+ if(id==='12') line('2026-04-11    ORIGINAL-HOLDER    '+seller+'    DEED-PRIOR-'+n);
+ if(id==='13'||id==='14') line('2024-01-11    ORIGINAL-HOLDER    PRINCIPAL    DEED-PRIOR-'+n);
  if(['6','8','9'].includes(id)) line((id==='8'?'2026-04-01':'2023-03-08')+'    ORIGINAL-HOLDER    '+(id==='6'?'OTHER-OWNER':seller)+'    DEED-PRIOR-'+n);
  line('2026-04-11    '+seller+'    '+buyer+'    '+no);
  if(id==='8') line('2026-04-21    '+seller+'    SECOND-BUYER    '+other);
@@ -87,3 +102,6 @@ for (const [id,scenario,points,reason] of [
  console.log(name,score,p.tamperDiff?.changes.map(c=>c.label));
  if(score!==points) throw Error(JSON.stringify(parsed).slice(0,800));
 }
+
+// An exact second copy tests byte-level duplicate detection.
+copyFileSync(root+'9_LAWFUL_RESALE_land_file.pdf',root+'16_DUPLICATE_COPY_land_file.pdf');

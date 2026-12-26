@@ -175,6 +175,8 @@ export class LandRepository {
       new Date(deedDate).toISOString().slice(0,10)!==deedDate) throw new Error('Confirm registered deed fields.');
     const areaNum = Number(area);
     if (!Number.isFinite(areaNum) || areaNum <= 0) throw new Error('Invalid area');
+    if(data.sequence!=null&&(!Number.isSafeInteger(data.sequence)||data.sequence<1)) throw new Error('Invalid sequence');
+    if(data.totalArea!=null&&(!Number.isFinite(data.totalArea)||data.totalArea<=0)) throw new Error('Invalid total area');
     const cleanDag = String(plotDagNo).trim();
     const cleanMouza = String(mouza).trim();
 
@@ -190,16 +192,17 @@ export class LandRepository {
         demoMouza: cleanMouza,
         plotDagNo: cleanDag,
         primaryKhatianRef: khatianNo,
-        declaredArea: areaNum,
+        declaredArea: data.totalArea??areaNum,
         areaUnit: 'Decimals',
         status: 'ACTIVE',
         currentOwnerAlias: buyer,
         surveyGenerations: [
-          { surveyType: 'RS', dagNo: cleanDag, khatianNo: khatianNo, recordedAreaDecimal: areaNum, surveyYear: '2024', remarks: 'Manual Registration Record' }
+          { surveyType: 'RS', dagNo: cleanDag, khatianNo: khatianNo, recordedAreaDecimal: data.totalArea??areaNum, surveyYear: '2024', remarks: 'Manual Registration Record' }
         ]
       };
       this.parcels.push(parcel);
     } else {
+      if(data.totalArea!=null && data.totalArea!==parcel.declaredArea) throw new Error('Parcel area differs from the recorded total');
       parcel.currentOwnerAlias = buyer;
     }
 
@@ -212,7 +215,7 @@ export class LandRepository {
       syntheticParcelKey: parcel.syntheticParcelKey,
       subRegistryOffice: `${district} Sub-Registry Office`,
       sourceRegistryOffice: `${district} Sub-Registry Office`,
-      deedDate: deedDate,
+      deedDate: deedDate, sequence:data.sequence,
       deedType: 'Saf-Kabala (Outright Sale)',
       sellerAlias: seller,
       buyerAlias: buyer,
@@ -260,7 +263,7 @@ export class LandRepository {
     this.transfers.push({
       id: `tr-${Date.now()}`,
       syntheticParcelKey: parcel.syntheticParcelKey,
-      eventDate: deedDate,
+      eventDate: deedDate, sequence:data.sequence, authority:data.authority,
       deedId: deedNo,
       sellerAlias: seller,
       buyerAlias: buyer,
@@ -333,13 +336,14 @@ export class LandRepository {
       parcel = {
         id: `parcel-${uid()}`, syntheticParcelKey: key, demoDistrict: d.district || 'Unknown', demoMouza: d.mouza || 'Unknown',
         plotDagNo: String(d.plot || ''), surveyGenerations: surveys, primaryKhatianRef: parsed.khatian,
-        declaredArea: d.area ?? 0, areaUnit: 'Decimals', status: 'ACTIVE', currentOwnerAlias: d.buyer,
+        declaredArea: d.totalArea || d.area || 0, areaUnit: 'Decimals', status: 'ACTIVE', currentOwnerAlias: d.buyer,
         scenarioTag: 'Auto-imported from PDF', importSource: SRC
       };
       this.parcels.push(parcel);
     } else {
       if (surveys.length) parcel.surveyGenerations = surveys;
     }
+    if(d.totalArea>0) parcel.declaredArea=d.totalArea;
     parcel.versions ??= [];
     const baseline = parcel.versions.find(v => v.deedNo === d.no) ??
       (parcel.registryBaseline?.deedNo === d.no ? parcel.registryBaseline : null);
@@ -355,7 +359,7 @@ export class LandRepository {
       this.deeds.push({ id: `deed-${uid()}`, parcelId: parcel.id, syntheticParcelKey: key, importSource: SRC, ...deed });
     };
     addDeed({
-      deedNo: d.no, deedRef: d.no, deedType: d.type || 'Saf-Kabala (Sale Deed)', deedDate: d.date,
+      deedNo: d.no, deedRef: d.no, deedType: d.type || 'Saf-Kabala (Sale Deed)', deedDate: d.date, sequence:d.sequence, timestamp:d.timestamp,
       sellerAlias: d.seller, buyerAlias: d.buyer, conveyedAreaDecimal: d.area, declaredArea: d.area,
       registryVolumeAreaDecimal: d.volumeArea ?? null, saleStatus: d.status,
       sourceRegistryOffice: registryOffice, subRegistryOffice: registryOffice,
@@ -366,7 +370,7 @@ export class LandRepository {
       addDeed({
         deedNo: o.deedNo, deedRef: o.deedNo, deedType: 'Registered deed (found via NEC / Form 52 search)', deedDate: o.date,
         sellerAlias: leg ? leg.seller : 'Not stated in NEC search', buyerAlias: o.buyer,
-        conveyedAreaDecimal: null, declaredArea: '—', saleStatus: o.status === 'REGISTERED' ? 'REGISTERED' : o.status,
+        conveyedAreaDecimal: leg?.area ?? null, sequence:leg?.sequence, declaredArea: '—', saleStatus: o.status === 'REGISTERED' ? 'REGISTERED' : o.status,
         sourceRegistryOffice: registryOffice, subRegistryOffice: registryOffice,
         documentHash: '', fileName: ''
       });
@@ -402,18 +406,28 @@ export class LandRepository {
     });
 
     // 6. Chain of title → transfer events (feeds the rapid-transfer rule)
-    (parsed.chain || []).forEach(c => {
+    const chain=[...(parsed.chain||[])];
+    if(d.status==='REGISTERED' && !chain.some(c=>c.deedNo===d.no))
+      chain.push({date:d.date,deedNo:d.no,seller:d.seller,buyer:d.buyer});
+    chain.forEach(c => {
       const prior = this.transfers.find(t=>t.syntheticParcelKey===key && t.deedNo===c.deedNo);
       if (prior) return;
       this.transfers.push({
         id: `tr-${uid()}`, parcelId: parcel.id, syntheticParcelKey: key, importSource: SRC,
         eventDate: c.date, deedId: c.deedNo, deedNo: c.deedNo, sellerAlias: c.seller, buyerAlias: c.buyer,
-        area: c.deedNo === d.no ? d.area : null, status: 'NORMAL_TRANSFER'
+        sequence:c.sequence, area: c.deedNo === d.no ? d.area : c.area ?? null, status: 'NORMAL_TRANSFER'
       });
     });
 
     const activeLeg = this.transfers.find(t=>t.syntheticParcelKey===key && t.deedNo===d.no);
-    if (activeLeg) Object.assign(activeLeg,{sellerAlias:d.seller,buyerAlias:d.buyer,eventDate:d.date,area:d.area});
+    if (activeLeg) {
+      const source=chain.find(c=>c.deedNo===d.no);
+      const timestamp=source?.date?.startsWith(d.date+'T') ? source.date : null;
+      Object.assign(activeLeg,{
+        sellerAlias:d.seller, buyerAlias:d.buyer, eventDate:d.timestamp||timestamp||d.date,
+        area:d.area, authority:d.authority, sequence:d.sequence??source?.sequence
+      });
+    }
     // 7. Document fingerprint: printed scanned-copy hash vs registry archive hash
     if (docMeta?.sha256 || d.scannedSha || d.registrySha || d.volumeArea != null) {
       const comparable = !!(d.scannedSha && d.registrySha);
@@ -529,9 +543,13 @@ export class LandRepository {
         this.settings
       );
 
+      parcel.holdings=evaluation.balances;
+      parcel.needsVerification=evaluation.rulesTriggered.some(r=>r.ruleId==='TITLE_REVIEW');
       parcel.ownershipDisputed = evaluation.rulesTriggered.some(r=>['DOUBLE_SELLING','SELLER_NOT_OWNER'].includes(r.ruleId)) ||
         parcel.versions?.some(v=>v.changes?.some(c=>['seller','buyer'].includes(c.field))) || false;
       if (parcel.ownershipDisputed) parcel.currentOwnerAlias = 'Disputed';
+      else if(parcel.needsVerification) parcel.currentOwnerAlias='Unconfirmed';
+      else if(parcel.holdings.length) parcel.currentOwnerAlias=parcel.holdings.map(([name])=>name).join(', ');
       else if (parcel.currentOwnerAlias === 'Disputed') {
         parcel.currentOwnerAlias = this.deeds.filter(d=>d.syntheticParcelKey===parcel.syntheticParcelKey && d.saleStatus==='REGISTERED')
           .sort((a,b)=>String(b.deedDate).localeCompare(String(a.deedDate)))[0]?.buyerAlias || 'Unknown';
