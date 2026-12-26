@@ -1715,107 +1715,13 @@ button svg,
   fill: #ffffff !important;
 }
 
-/* ==========================================================================
-   (2) GROUP B: STANDARD PROTOTYPE BUTTONS (WHITE ON HOVER)
-   Buttons: Run Checks, Import, Input, Prioritize, Explore, Tabs, Login, etc.
-   ========================================================================== */
-.Btn::before,
-.btn-gold::before,
-.btn-secondary::before,
-.nav-btn::before,
-.btn-action-bold::before,
-.login-submit-btn::before,
-#btnSidebarCollapse::before,
-.sidebar-btn::before,
-.intro-skip-btn::before,
-.language-toggle-btn::before,
-.mobile-menu-btn::before,
-.mobile-close-btn::before,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn)::before {
-  width: 100%;
-  height: 250%;
-  position: absolute;
-  content: "";
-  background-color: #ffffff !important;
-  /* Pure Solid White */
-  border-radius: 50%;
-  left: -100%;
-  top: 0;
-  transition-duration: .3s;
-  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-  pointer-events: none;
-  z-index: 1;
+/* Keep labels above their original surface. No overlay crosses the text. */
+:is(.btn-gold,.btn-secondary,.nav-btn,.sidebar-btn,.metric,.doc-selector-card,.Btn,.examples button):is(:hover,:focus-visible) {
+  border-color:var(--gold-primary);
+  box-shadow:inset 0 0 0 1px var(--gold-primary);
 }
-
-/* Standard Hover Wipe */
-.Btn:hover::before,
-.btn-gold:hover::before,
-.btn-secondary:not(.btn-tamper-action):not(.btn-restore-action):hover::before,
-.nav-btn:hover::before,
-.btn-action-bold:hover::before,
-.login-submit-btn:hover::before,
-#btnSidebarCollapse:hover::before,
-.sidebar-btn:hover::before,
-.intro-skip-btn:hover::before,
-.language-toggle-btn:hover::before,
-.mobile-menu-btn:hover::before,
-.mobile-close-btn:hover::before,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn):not(#loginRoleTrigger):not(.login-droplet-trigger):not(.login-droplet-option):not(.btn-tamper-action):not(.btn-restore-action):not(.dev-social-btn):not(.dev-email-badge):hover::before {
-  transition-duration: .3s;
-  transform: translate(100%, -50%);
-  border-radius: 0;
-}
-
-/* Standard Buttons Hover State: Pure White Background, Dark Contrast Text */
-.Btn:hover,
-.btn-gold:hover,
-.btn-secondary:not(.btn-tamper-action):not(.btn-restore-action):hover,
-.nav-btn:hover,
-.btn-action-bold:hover,
-.login-submit-btn:hover,
-#btnSidebarCollapse:hover,
-.language-toggle-btn:hover,
-.intro-skip-btn:hover,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn):not(#loginRoleTrigger):not(.login-droplet-trigger):not(.login-droplet-option):not(.btn-tamper-action):not(.btn-restore-action):not(.dev-social-btn):not(.dev-email-badge):hover {
-  background-color: #ffffff !important;
-  background: #ffffff !important;
-  color: #12241c !important;
-  border-color: #ffffff !important;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.6), 5px 5px 12px rgba(0, 0, 0, 0.25) !important;
-  transform: translateY(-2px);
-}
-
-/* Dark Contrast Icons and Text on White Hover */
-.Btn:hover svg,
-.btn-gold:hover svg,
-.btn-secondary:not(.btn-tamper-action):not(.btn-restore-action):hover svg,
-.nav-btn:hover svg,
-.btn-action-bold:hover svg,
-.login-submit-btn:hover svg,
-#btnSidebarCollapse:hover svg,
-.language-toggle-btn:hover svg,
-.intro-skip-btn:hover svg,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn):not(#loginRoleTrigger):not(.login-droplet-trigger):not(.login-droplet-option):not(.btn-tamper-action):not(.btn-restore-action):not(.dev-social-btn):not(.dev-email-badge):hover svg,
-.Btn:hover span,
-.btn-gold:hover span,
-.btn-secondary:not(.btn-tamper-action):not(.btn-restore-action):hover span,
-.nav-btn:hover span,
-.btn-action-bold:hover span,
-.login-submit-btn:hover span,
-#btnSidebarCollapse:hover span,
-.language-toggle-btn:hover span,
-.intro-skip-btn:hover span,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn):not(#loginRoleTrigger):not(.login-droplet-trigger):not(.login-droplet-option):not(.btn-tamper-action):not(.btn-restore-action):not(.dev-social-btn):not(.dev-email-badge):hover span,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn):not(#loginRoleTrigger):not(.login-droplet-trigger):not(.login-droplet-option):not(.btn-tamper-action):not(.btn-restore-action):not(.dev-social-btn):not(.dev-email-badge):hover .btn-text-node,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn):hover .btn-label {
-  color: #12241c !important;
-  stroke: #12241c !important;
-}
-
-.Btn:hover .svgIcon path,
-button:not(#btnLogout):not(#btnClearHistoryBtnSidebar):not(#btnClearHistoryBtnHeader):not(#btnClearUploadedDocs):not(.btn-clear-docs):not(.btn-remove-doc):not(.btn-remove-record):not(.btn-danger):not(.alerts-bell-btn):not(#loginTogglePassword):not(.login-glass-eye-btn):not(.login-eye-btn):not(.login-glass-btn):not(#loginSubmitBtn):hover .svgIcon path {
-  fill: #12241c !important;
-}
+.btn-gold:hover {background:#e1c995;color:#112820!important}
+:is(.btn-secondary,.nav-btn,.sidebar-btn,.doc-selector-card):hover {background:#294c3d;color:#fff!important}
 
 /* Individual Base Theme Button Declarations */
 .btn-gold {
@@ -3578,7 +3484,7 @@ body[data-theme="light"] .login-error {
 
 .doc-selector-card:hover .doc-card-title,
 .doc-selector-card:hover .doc-card-id {
-  color: #12241c !important;
+  color: #fff !important;
 }
 
 /* Conflicting Deed Cards in Double-Selling */

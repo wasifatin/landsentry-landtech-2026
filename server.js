@@ -25,7 +25,7 @@ export function provision(db, name) {
 }
 
 const intake = ['registerManualRecord','importParsedLandFile','addUploadedDoc'];
-const manage = ['migrate','updateSettings','resetToSeed','simulateTamperDocument','resetDocument',
+const manage = ['migrate','updateSettings','simulateTamperDocument','resetDocument',
   'editDemo','removeUploadedDoc','clearUploadedDocs','clearUploadedPdfs','removeParcel','removeDeed'];
 const common = ['updateAlertStatus','recalculateAllAlerts'];
 export function api(db) {

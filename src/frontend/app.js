@@ -1,3 +1,4 @@
+import { setupLogin,signIn } from './publicLogin.js';
 import { getLanguage, setLanguage, t } from '../i18n/translations.js';
 import { request } from '../signin.js';
 import { Particles } from '../components/Particles.js';
@@ -186,6 +187,7 @@ function showLoginUI() {
     errDiv.textContent = '';
   }
 
+  if (import.meta.env.MODE==='demo') setupLogin();
   // Clear role displays
   const roleDisplayLabel = document.getElementById('roleDisplayLabel');
   if (roleDisplayLabel) roleDisplayLabel.textContent = '';
@@ -218,7 +220,14 @@ async function executeLogin() {
   const username = userIn ? userIn.value.trim() : '';
   const password = passIn ? passIn.value : '';
 
-  const auth = await request('login',{role,username,password});
+  const button = document.getElementById('loginSubmitBtn');
+  if (button.disabled) return;
+  button.disabled=true;
+  if (errDiv) errDiv.style.display="none";
+  const auth = import.meta.env.MODE==='demo'
+    ? await signIn(role,username,password)
+    : await request('login',{role,username,password});
+  button.disabled=false;
   if (!auth.success) {
     if (errDiv) {
       errDiv.textContent = auth.message || 'Authentication failed. Please check credentials.';
@@ -381,6 +390,7 @@ function initEvents() {
   const btnLogout = document.getElementById('btnLogout');
   if (btnLogout) {
     btnLogout.addEventListener('click', async () => {
+      if (import.meta.env.MODE==='demo') { location.reload(); return; }
       const result = await request('logout');
       if (result.success) location.reload();
       else window.alert(result.message);
@@ -653,10 +663,8 @@ export function updateLanguageUI() {
 async function boot() {
   if (import.meta.env.MODE === 'demo') {
     ui.demo = true;
-    ui.currentUser = {role:'Public demo', displayNameBn:'নমুনা', username:'Demo reviewer'};
-    repo.settings.currentReviewerRole = ui.currentUser.role;
-    repo.settings.reviewerAlias = ui.currentUser.username;
-    document.getElementById('btnLogout')?.remove();
+    // Role selection loads only the public example library.
+    ui.currentUser = null;
   } else {
     const session = await request('session');
     if (session.success) {

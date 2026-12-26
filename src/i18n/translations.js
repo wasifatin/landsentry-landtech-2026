@@ -41,7 +41,7 @@ export const TRANSLATIONS = {
     // ── Header Actions ──
     trackLabel: 'Land record review',
     mainTitle: 'Land records at a glance',
-    mainSubtitle: 'Find conflicting claims, compare deeds and follow up on cases.',
+    mainSubtitle: 'Trace transfers and review competing claims.',
     searchPlaceholder: 'Search parcel, deed, alias',
     runRecheck: 'Run checks',
     loadScenarios: 'Load Scenarios (A–F)',
@@ -399,7 +399,7 @@ export const TRANSLATIONS = {
     syntheticDataExportDesc: 'Export current synthetic state for evaluation or testing. Output strictly contains synthetic aliases and demo identifiers.',
     exportJson: 'Export Synthetic Records (JSON)',
     exportCsv: 'Export Triage Alerts (CSV)',
-    resetDemoData: 'Reset Demo Data to Pristine State',
+    resetDemoData: 'Open example library',
 
     // ─── SCENARIOS MODAL ───
     selectScenario: 'Select Demonstration Scenario',
@@ -417,7 +417,7 @@ export const TRANSLATIONS = {
     scenarioFModalDesc: 'Sub-Registry deed present, but mutation record absent.',
 
     // ─── CONFIRM DIALOGS ───
-    confirmReset: 'Reset all demonstration datasets, hashes, and audit logs to factory seed state?',
+    confirmReset: 'Open the example library? Changes in this tab will be cleared. Saved records are unaffected.',
     demoChecksExecuted: 'Demo checks executed: All synthetic parcels and cross-registry rules re-evaluated deterministically.',
 
     // ─── MISC ───
@@ -429,7 +429,7 @@ export const TRANSLATIONS = {
     footerRulesEngine: 'RULES ENGINE: ACTIVE (DETERMINISTIC)',
     footerWebCrypto: 'WEB CRYPTO SHA-256: READY',
     footerSandbox: 'ISOLATED SANDBOX: 0 EXTERNAL CALLS',
-    footerBrand: 'LandSentry · Demo data only · Review findings before acting',
+    footerBrand: 'LandSentry · LandTech 2026',
 
     // ─── TOPBAR BADGE ───
     introBtnLabel: 'Intro',
@@ -471,9 +471,9 @@ export const TRANSLATIONS = {
     // ── হেডার অ্যাকশন ──
     trackLabel: 'ভূমি নথি পর্যালোচনা',
     mainTitle: 'এক নজরে জমির নথি',
-    mainSubtitle: 'দলিল মিলিয়ে দেখুন, বিরোধী দাবি শনাক্ত করুন আর পর্যালোচনার অগ্রগতি জানুন।',
-    searchPlaceholder: 'দাগ, দলিল, ব্যক্তি বা মোজা অনুসন্ধান করুন...',
-    runRecheck: 'আবার যাচাই করুন',
+    mainSubtitle: 'হস্তান্তরের ইতিহাস ও মালিকানার দাবি যাচাই করুন।',
+    searchPlaceholder: 'দাগ, দলিল বা মৌজা খুঁজুন',
+    runRecheck: 'যাচাই করুন',
     loadScenarios: 'ডেমো সিনারিও (A–F)',
 
     // ── ভূমিকা ──
@@ -829,7 +829,7 @@ export const TRANSLATIONS = {
     syntheticDataExportDesc: 'মূল্যায়ন বা পরীক্ষার জন্য বর্তমান কৃত্রিম অবস্থা এক্সপোর্ট করুন। আউটপুটে কেবল কৃত্রিম ছদ্মনাম ও ডেমো শনাক্তকারী থাকে।',
     exportJson: 'কৃত্রিম রেকর্ড এক্সপোর্ট (JSON)',
     exportCsv: 'বাছাই সতর্কতা এক্সপোর্ট (CSV)',
-    resetDemoData: 'ডেমো ডেটা আদি অবস্থায় রিসেট করুন',
+    resetDemoData: 'নমুনা দলিল দেখুন',
 
     // ─── সিনারিও মডাল ───
     selectScenario: 'প্রদর্শনমূলক সিনারিও নির্বাচন করুন',
@@ -847,7 +847,7 @@ export const TRANSLATIONS = {
     scenarioFModalDesc: 'সাব-রেজিস্ট্রি দলিল বিদ্যমান, কিন্তু নামজারি রেকর্ড অনুপস্থিত।',
 
     // ─── নিশ্চিতকরণ সংলাপ ───
-    confirmReset: 'সকল প্রদর্শনমূলক ডেটাসেট, হ্যাশ এবং নিরীক্ষা লগ ফ্যাক্টরি সিড অবস্থায় রিসেট করবেন?',
+    confirmReset: 'নমুনা দলিল খুলবেন? এই ট্যাবের অস্থায়ী পরিবর্তন মুছে যাবে। সংরক্ষিত নথি অপরিবর্তিত থাকবে।',
     demoChecksExecuted: 'ডেমো যাচাই সম্পন্ন: সকল কৃত্রিম দাগ এবং ক্রস-রেজিস্ট্রি নিয়ম পুনরায় নিয়ম-নির্ধারিতভাবে মূল্যায়ন করা হয়েছে।',
 
     // ─── বিবিধ ───
@@ -859,7 +859,7 @@ export const TRANSLATIONS = {
     footerRulesEngine: 'রুলস ইঞ্জিন: সক্রিয় (নিয়ম-নির্ধারিত)',
     footerWebCrypto: 'ওয়েব ক্রিপ্টো SHA-256: প্রস্তুত',
     footerSandbox: 'বিচ্ছিন্ন স্যান্ডবক্স: ০ বাহ্যিক কল',
-    footerBrand: 'ল্যান্ডসেন্ট্রি · নমুনা তথ্য · সিদ্ধান্ত নেওয়ার আগে যাচাই করুন',
+    footerBrand: 'ল্যান্ডসেন্ট্রি · ল্যান্ডটেক ২০২৬',
 
     // ─── টপবার ব্যাজ ───
     introBtnLabel: 'ইন্ট্রো',

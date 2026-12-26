@@ -15,21 +15,62 @@ try {
     if (new URL(req.url()).pathname === '/api') errors.push('Unexpected API request');
   });
   await page.goto(url || server.resolvedUrls.local[0]);
-  await page.waitForSelector('#demoNoticeActive');
-  await page.click('[data-scenario=fork]');
+  page.setDefaultTimeout(20000);
+  const login=async()=>{
+    await page.waitForSelector('#loginScreen[data-ready=true]');
+    assert.equal(await page.inputValue('#loginUsername'),'registry26');
+    await page.click('#loginSubmitBtn');
+    await page.waitForSelector('[data-phase="2"]');
+    assert.equal(await page.isVisible('#loginError'),false,await page.innerText('#loginError'));
+    assert.equal(await page.locator('.metric strong').first().innerText(),'9');
+    assert.equal(await page.locator('#demoNoticeActive').count(),0);
+  };
+  await page.waitForSelector('#loginScreen[data-ready=true]');
+  for(const [index,username] of [[1,'mutation26'],[2,'review26'],[0,'registry26']]){
+    await page.click('#loginRoleTrigger');
+    await page.locator('.login-droplet-option').nth(index).click();
+    assert.equal(await page.inputValue('#loginUsername'),username);
+  }
+  const password=await page.inputValue('#loginPassword');
+  await page.fill('#loginPassword','wrong');
+  await page.click('#loginSubmitBtn');
+  await page.waitForSelector('#loginError');
+  await page.fill('#loginPassword',password);
+  await login();
+  await page.click('[data-phase="2"]');
+  await page.waitForSelector('[data-example^="8_"]');
+  assert.equal(await page.locator('[data-example]').count(),5);
+  await page.click('[data-example^="8_"]');
   await page.waitForSelector('.branch');
   const download = page.waitForEvent('download');
   await page.click('#caseReport');
   assert.match((await download).suggestedFilename(),/\.pdf$/);
   await page.evaluate(()=>window.appCloseModal());
-  await page.click('#demoNoticeActive button');
-  await page.waitForSelector('#demoNoticeActive');
+  for(const lang of ['bn','en']){
+    await page.locator('#btnLanguageToggle').evaluate(el=>el.click());
+    await page.waitForSelector('html[lang='+lang+']');
+    await page.evaluate(()=>document.fonts.ready);
+    for(const width of [390,820,1280]){
+      await page.setViewportSize({width,height:850});
+      await page.locator('.metric').first().hover();
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.waitForTimeout(400);
+      assert.ok(await page.locator('.header-buttons-row button').evaluateAll(items=>items.every(el=>el.scrollWidth<=el.clientWidth+1)));
+      if(process.env.LS_CAPTURE) await page.screenshot({path:'dist/'+lang+width+'.png'});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+  }
+  await page.click('[data-phase="2"]');
+  await page.click('[data-example^="7B_"]');
+  await page.waitForSelector('#caseReport');
+  assert.match(await page.innerText('#modalContainer'),/999/);
+  await page.evaluate(()=>window.appCloseModal());
   await page.click('#btnOpenPdfImportModal');
   await page.setInputFiles('#pdfImportInput',{name:'synthetic.pdf',mimeType:'application/pdf',buffer:samplePdf(100)});
   await page.getByText(/synthetic.pdf.*detected/).first().waitFor();
   assert.match(await page.innerText('#tabContentContainer'),/P1/);
   await page.reload();
-  await page.waitForSelector('#demoNoticeActive');
+  await login();
   assert.doesNotMatch(await page.innerText('#tabContentContainer'),/P1/);
   const source = await browser.newPage();
   await source.setContent('<canvas width="900" height="500"></canvas>');

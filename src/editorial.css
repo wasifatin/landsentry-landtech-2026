@@ -67,7 +67,7 @@ html:lang(bn) body :is(.sidebar-btn,.scenario-bar button,.metric>span,.btn-label
 html:lang(bn) .metric small {font-size:14px}
 body #pageTitle {font-size:clamp(25px,2.2vw,34px)!important;letter-spacing:-.02em}
 body #pageSubtitle {font-size:15px!important}
-@media(max-width:1020px){body #overviewBentoGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:14px}}
+@media(max-width:1020px){body #overviewBentoGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.metric{padding:14px}}
 @media(max-width:480px){.metric>span{font-size:13px}.metric strong{font-size:29px}.metric small{font-size:12px}.metric{padding:12px;gap:5px}}
 
 .confirm-deed {display:flex;align-items:center;gap:10px;margin:16px 0;font-size:14px;color:var(--text-primary)}
@@ -80,3 +80,43 @@ body .priority-table :is(th,td){padding:12px 8px;word-break:normal}
 body .priority-table th {font-size:12px;text-transform:none}
 html:lang(bn) .priority-table :is(th,td) {font-size:14px}
 @media(min-width:1100px) {body #tabContentContainer:has(#overviewBentoGrid) .workspace-split{grid-template-columns:minmax(0,1fr) minmax(235px,26%)}}
+
+.examples {margin-bottom:14px;font-size:14px;color:var(--text-primary)}
+.examples-head,.examples-list>div {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.examples-head strong {margin-right:6px}
+.examples button {font:inherit;font-weight:600;cursor:pointer;border:1px solid #486554;border-radius:8px;color:#edf6ef;background:#19332a;padding:7px 12px;text-align:left}
+.examples button:is(:hover,[aria-expanded=true]) {background:#305440;border-color:var(--gold-primary)}
+.examples a {color:var(--gold-primary);margin-left:auto;white-space:nowrap;font-size:13px;font-weight:650}
+.examples a:hover {color:white;text-decoration:underline}
+.examples-list:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:8px 18px;margin-top:10px}
+.examples-list button {flex:1}
+body .header-breadcrumb-row {gap:14px;margin-bottom:16px;padding-bottom:0}
+body .header-buttons-row,body .header-action-controls {gap:8px}
+body .header-buttons-row button,body .sidebar-btn {white-space:nowrap}
+body .header-titles,.workspace-split>* {min-width:0}
+html:lang(bn) body :is(button,h2,h3,p,td) {word-break:normal}
+body .login-glass-btn span::after,body .button-wrap button span::after {display:none}
+@media(max-width:540px){
+ .examples-head strong {width:100%}
+ .examples-head button {padding:6px 8px}
+ .examples-head {gap:6px}
+}
+
+.search-box-wrapper .shine {display:none}
+body .header-buttons-row .btn-label {white-space:nowrap}
+body #tabContentContainer .nav-btn {flex-shrink:0;white-space:nowrap}
+@media(max-width:1024px){
+ body .header-buttons-row {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body[data-access=audit] .header-buttons-row {grid-template-columns:1fr!important}
+}
+@media(max-width:600px){
+ body .header-buttons-row {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body #overviewAlertsPanel .nav-btn {padding-inline:8px!important}
+ body .header-buttons-row #btnRunChecks {grid-column:1/-1}
+ body .header-buttons-row button {gap:3px!important;padding-inline:4px!important}
+ html:lang(bn) body .header-buttons-row .btn-label {font-size:14px!important}
+}
+@media(max-width:360px){
+ body .header-buttons-row .svgIcon {display:none}
+ .metric>span>span {display:none}
+}

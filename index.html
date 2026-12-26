@@ -228,7 +228,7 @@
       <h1 class="login-title">LandSentry</h1>
       <p class="login-subtitle">Every Transfer Under Watch</p>
 
-      <form id="loginForm" class="login-form" autocomplete="off" onsubmit="event.preventDefault();">
+      <form id="loginForm" class="login-form" autocomplete="on" onsubmit="event.preventDefault();">
         <!-- Role Selection Dropdown Menu with Water Droplet Transition -->
         <div class="login-input-container">
           <label for="loginRole" class="login-glass-label">Select Role</label>
@@ -293,7 +293,7 @@
         <div class="login-input-container">
           <label for="loginUsername" class="login-glass-label">Username</label>
           <div class="login-field-wrapper">
-            <input type="text" id="loginUsername" class="login-glass-input" required autocomplete="off" placeholder="Enter username" value="">
+            <input type="text" id="loginUsername" name="username" class="login-glass-input" required autocomplete="username" placeholder="Enter username" value="">
           </div>
         </div>
 
@@ -301,7 +301,7 @@
         <div class="login-input-container">
           <label for="loginPassword" class="login-glass-label">Password</label>
           <div class="login-field-wrapper login-password-field-wrapper">
-            <input type="password" id="loginPassword" class="login-glass-input login-glass-password" required autocomplete="new-password" placeholder="Enter password" value="">
+            <input type="password" id="loginPassword" class="login-glass-input login-glass-password" required name="password" autocomplete="current-password" placeholder="Enter password" value="">
             <button type="button" id="loginTogglePassword" class="login-glass-eye-btn" title="Show/Hide Password" aria-label="Toggle password visibility">
               <svg id="eyeIconHidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -685,7 +685,7 @@
        ===================================================================== -->
   <footer class="footer-fixed" id="appFooter" style="display:none; justify-content: flex-end;">
     <div id="footerBrand">
-      LANDSENTRY v2.0.0 • SYNTHETIC DEMO ONLY • NOT AN OFFICIAL REGISTRY OR LEGAL ADJUDICATION
+      LandSentry · LandTech 2026
     </div>
   </footer>
 

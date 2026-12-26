@@ -1,3 +1,4 @@
+import { loadExamples } from './scenarios.js';
 import { getLanguage, t } from '../i18n/translations.js';
 import { ui, repo, applyAction, globalSearchInput, modalContainer } from './context.js';
 import { switchTab, renderView } from './navigation.js';
@@ -26,7 +27,9 @@ window.appRunRecheck = async function() {
 
 window.appResetSeedData = async function() {
   if (confirm(t('confirmReset'))) {
-    await applyAction('resetToSeed');
+    const data=await loadExamples(ui.currentUser);
+    ui.demo=true;
+    Object.assign(repo,data);
     renderView();
   }
 };

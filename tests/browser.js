@@ -33,17 +33,19 @@ try {
   await page.click('#loginSubmitBtn');
 
   await page.waitForSelector('#tabContentContainer',{state:'visible'});
-  await page.waitForSelector('[data-scenario=fork]');
+  await page.waitForSelector('[data-phase="2"]');
   for (const lang of ['en','bn']) {
     if(lang==='bn') await page.locator('#btnLanguageToggle').evaluate(el=>el.click());
     await page.waitForSelector('html[lang='+lang+']');
     await page.evaluate(()=>document.fonts.ready);
     if(process.env.LS_CAPTURE) await page.screenshot({path:'dist/'+lang+'.png'});
-    for (const key of ['clean','rapid','copy','mutation','fork']) {
-      await page.click('[data-scenario='+key+']');
+    for (const key of ['9','1','7B','6','8']) {
+      const group=page.locator('[data-phase="'+(key==='1'?1:2)+'"]');
+      if(await group.getAttribute('aria-expanded')!=='true') await group.click();
+      await page.click('[data-example^="'+key+'_"]');
       await page.waitForSelector('#modalContainer .modal-content');
-      if (key!=='clean') await page.waitForSelector('#caseReport');
-      if (key==='fork') {
+      if (key!=='9') await page.waitForSelector('#caseReport');
+      if (key==='8') {
         await page.waitForSelector('.branch');
         if(process.env.LS_CAPTURE) await page.screenshot({path:'dist/case-'+lang+'.png'});
         const download = page.waitForEvent('download',{timeout:30000});
@@ -55,20 +57,22 @@ try {
         console.log('Case PDF',lang,pdf.getPageCount(),'pages');
       }
       await page.evaluate(()=>window.appCloseModal());
-      if(key==='rapid' && lang==='en') {
+      if(key==='1' && lang==='en') {
         await page.evaluate(()=>window.appSwitchTab('rapid-transfers'));
+        const option=page.locator('#parcelChoice option').filter({hasText:'208'}).first();
+        await page.selectOption('#parcelChoice',await option.getAttribute('value'));
         await page.waitForSelector('#inspectCase');
         assert.match(await page.innerText('#analysisDetail'),/20 days/);
         await page.click('#inspectCase');
         await page.waitForSelector('#caseReport');
         await page.evaluate(()=>{window.appCloseModal();window.appSwitchTab('overview');});
-        await page.waitForSelector('[data-scenario=fork]');
+        await page.waitForSelector('[data-phase="2"]');
       }
     }
   }
   await page.locator('#btnLanguageToggle').evaluate(el=>el.click());
   await page.click('#demoNoticeActive button');
-  await page.waitForSelector('[data-scenario=fork]');
+  await page.waitForSelector('[data-phase="2"]');
   await page.evaluate(()=>window.appOpenPdfImport());
   await page.setInputFiles('#pdfImportInput',[
     {name:'original.pdf',mimeType:'application/pdf',buffer:samplePdf(0)},

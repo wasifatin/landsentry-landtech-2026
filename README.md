@@ -8,16 +8,16 @@ LandSentry helps land officers in Bangladesh spot competing sales and discrepanc
 
 [Open the live demo](https://landsentrywasifatin.vercel.app/) · [Watch the walkthrough](https://youtu.be/rCt7hB3wqVk) · [View the slides](https://docs.google.com/presentation/d/1WVaP81iLJuFjCAZW0234BoIIzMyhJCIk/edit?usp=sharing&ouid=113184047444315886733&rtpof=true&sd=true) · [Read the concept note](https://drive.google.com/file/d/1P040ITRUv-OvSJV8vtP6htcn7PTLByWh/view?usp=sharing)
 
-> **Use synthetic records only.** The public demo runs in your browser without sign-in. Refreshing the page clears your records. LandSentry has no connection to a government registry. A risk score cannot establish fraud, document authenticity or legal ownership.
+> **Use synthetic records only.** The public sign-in screen selects a role. Its prefilled credentials are public and provide no access to the local SQLite service. Refreshing restores the examples and discards temporary changes. LandSentry has no connection to a government registry. A risk score cannot establish fraud, document authenticity or legal ownership.
 
 ## Try the demo
 
-1. Open **Competing sales** on the Overview screen. Follow the two branches from one seller to different buyers.
-2. Review the deed dates, buyer names and mutation records. Expand the evidence for each rule to see how the case earned its score.
-3. Select **Download PDF report** to save the findings before switching scenarios or resetting the demo.
-4. Try **Clean sale**, **Rapid transfers**, **Altered copy** or **Mutation conflict**. Switch between English and বাংলা to review the same records in either language.
+1. Select a reviewer role and sign in with the prefilled details. The dashboard opens with ten example PDFs covering nine parcels.
+2. Choose **Phase 2 → 8 · Competing sales**. Follow the branches from one seller to two buyers. Compare the result with **9 · Sequential resale**.
+3. Open **7A · Original copy**, then review **7B · Revised copy**. The amount changes from BDT 2,450,000 to BDT 3,850,000 and the eastern boundary changes from Lane 4 to Plot 999.
+4. Switch between English and বাংলা and download the case report before refreshing.
 
-[English dashboard](demo-examples/en.png) · [বাংলা ড্যাশবোর্ড](demo-examples/bn.png) · [English report](demo-examples/report-en.pdf) · [বাংলা প্রতিবেদন](demo-examples/report-bn.pdf) · [Sample documents](https://drive.google.com/drive/folders/1L5jcUGbdnSdoDqVrZSYfyJjhzVLw22xF?usp=sharing)
+[Download all ten examples](public/samples/LandSentry-examples.zip) · [Phase 1 originals](public/samples/phase1) · [Phase 2 examples](public/samples/phase2)
 
 ## How LandSentry assesses risk
 
@@ -62,9 +62,9 @@ Save the generated passwords when they appear. Running `npm run accounts` again 
 | --- | --- | --- |
 | Sub-Registrar | `sub_registrar` | Enter deeds and upload documents |
 | AC Land Officer | `ac_land_officer` | Enter records and upload documents for reconciliation |
-| Land Auditor | `land_auditor` | Manage scoring, import backups, remove records and reset the demonstration dataset |
+| Land Auditor | `land_auditor` | Manage scoring, import backups, remove records and reopen examples |
 
-All three roles can review cases, record decisions and rerun checks. In the local edition, selecting a demo scenario opens an isolated workspace. Choose **Return to saved records** before entering records you want to keep.
+All three roles can review cases, record decisions and rerun checks. In the local edition, selecting an example case opens an isolated workspace. Choose **Return to saved records** before entering records you want to keep.
 
 ### Storage and migration
 
@@ -83,14 +83,14 @@ The importer leaves browser storage intact. It rejects the entire import if it f
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Run regression tests and score the five core PDF scenarios |
+| `npm test` | Run regression tests and score the bundled Phase 1 and advanced Phase 2 cases |
 | `npm run test:browser` | Exercise the local development server in Edge with an isolated database |
 | `npm run build` then `npm run preview` | Preview the local edition with the Node.js API |
 | `npm run test:browser -- --preview` | Test the local production build after building it |
 | `npm run test:demo` | Build and test the static edition, including OCR and clearing records on reload |
 | `npm run build:demo` | Generate the public Vercel site in `dist/` |
 
-The browser tests use Microsoft Edge by default. Set `BROWSER_CHANNEL` to another installed Playwright Chromium channel if needed. To run the original competition PDFs, place them in `Sample Files/` or set `LANDSENTRY_SAMPLES` to their directory. Without those PDFs the suite uses generated fixtures.
+The browser tests use Microsoft Edge by default. Set `BROWSER_CHANNEL` to another installed Playwright Chromium channel if needed. The suite uses the bundled originals by default. Set `LANDSENTRY_SAMPLES` to test a different Phase 1 directory.
 
 The [GitHub repository](https://github.com/wasifatin/landsentry-landtech-2026) is linked to Vercel. Pushes to `main` trigger the public build configured in [vercel.json](vercel.json). This build bundles the OCR worker, language models and fonts. It makes no calls to the local reviewer API. Deploying the authenticated edition would require a separate server with persistent storage.
 
@@ -138,17 +138,21 @@ After placing fifth in Round 1, the team extended the prototype in six areas.
 5. **Interface and typography.** Shorter bilingual labels, Manrope and Noto Sans Bengali improve readability. The dashboard now emphasizes parcels, registered deeds, open cases and high-risk cases. Controls reflect the reviewer’s role.
 6. **Frontend and build.** Feature modules in [src/frontend](src/frontend) separate navigation, intake, investigation, reporting and settings. A lockfile pins dependencies. Separate builds support the public demo and the authenticated local edition.
 
+#### Finals update — Example library and sign-in
+
+The public edition now fills in a separate example account for each role. The earlier scenario shortcuts were replaced with downloadable files processed by the same parser as uploads. The library includes the five original Phase 1 PDFs and five six-page Phase 2 examples. The dashboard uses a compact mobile layout with revised Bangla labels and hover styles that keep text visible.
+
 ## Finals verification
 
 | Test | Recorded result |
 | --- | --- |
 | Original competition PDFs | 34 checks passed. The five scores matched 100, 30, 55, 10 and 0. |
-| Generated core PDFs | 29 checks passed. |
+| Combined PDF acceptance suite | 42 checks passed, including the seller mismatch and competing sales cases. |
 | Regression and additional scenarios | 14 tests passed. The synthetic unexpected-seller and forked-chain PDFs scored 30 and 85. |
 | Local development and preview | Edge passed navigation at 1366 and 390 pixels, sign-in, OCR correction, migration, reload and bilingual PDF export. |
 | Public demo build | Edge passed case review, PDF export, synthetic intake, OCR and reset without a reviewer API. |
 
-The optional competition finals files were unavailable. The two additional scenarios used generated PDFs. The image-only OCR test used English text. Separate tests covered Bangla labels and numerals. Accuracy on real Bangla scans remains unmeasured.
+The [Phase 2 generator](tests/generate-phase2.js) creates fictional test records. Files 7A and 7B must be imported in that order to reproduce the field comparison. The image-only OCR test used English text. Separate tests covered Bangla labels and numerals. Accuracy on real Bangla scans remains unmeasured.
 
 ## Dependencies and licenses
 

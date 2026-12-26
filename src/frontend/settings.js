@@ -33,7 +33,7 @@ export function renderMethodologySettings() {
           </button>
           <button class="btn-secondary" style="color: var(--red-accent); border-color: rgba(185, 28, 28, 0.35);" onclick="window.appResetSeedData()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="width:13px;height:13px;vertical-align:middle;margin-right:3px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            <span class="btn-label">${getLanguage() === 'bn' ? 'সমস্ত রেকর্ড মুছুন' : 'Clear All Records'}</span>
+            <span class="btn-label">${getLanguage() === 'bn' ? 'নমুনা খুলুন' : 'Open examples'}</span>
           </button>
         </div>
       </div>

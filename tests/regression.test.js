@@ -79,7 +79,10 @@ test('server authentication, role checks, stale writes, audit trail, restart and
     assert.equal((await call('session')).code,401);
     const auditor={role:'Land Auditor',username:'land_auditor',password:provision(db,'land_auditor')};
     await call('login',auditor);
-    assert.equal((await call('resetToSeed',{revision:1})).state.parcels.length,6);
+    assert.equal((await call('resetToSeed',{revision:1})).code,403);
+    const legacy = new LandRepository();
+    legacy.resetToSeed();
+    assert.equal((await call('migrate',{revision:1,args:[JSON.parse(legacy.exportSyntheticDataJson())]})).state.parcels.length,7);
     assert.equal((await call('updateSettings',{revision:2,args:[{currentReviewerRole:'other'}]})).code,400);
     const old = new LandRepository();
     old.registerManualRecord({...manual,plotDagNo:'9999',deedNo:'LEGACY-9999'});
@@ -89,7 +92,7 @@ test('server authentication, role checks, stale writes, audit trail, restart and
     assert.equal((await call('migrate',{revision:2,args:[bad]})).code,400);
     assert.equal(db.prepare('SELECT count(*) AS n FROM revisions').get().n,2);
     const merged = await call('migrate',{revision:2,args:[backup]});
-    assert.equal(merged.state.parcels.length,7);
+    assert.equal(merged.state.parcels.length,8);
     assert.equal(merged.state.settings.currentReviewerRole,'Land Auditor');
     assert.equal((await call('migrate',{revision:3,args:[backup]})).code,400);
     assert.equal(db.prepare('SELECT count(*) AS n FROM revisions').get().n,3);
