@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {parseLandFilePdf} from '../src/repository/pdfIngest.js';
 import {LandRepository} from '../src/repository/storage.js';
 
-const root = 'public/samples/phase2/';
+const root = 'demo-examples/';
 mkdirSync(root,{recursive:true});
 const digest = s=>createHash('sha256').update(s).digest('hex');
 const ink=rgb(.09,.19,.16), muted=rgb(.32,.39,.36), shade=rgb(.955,.948,.91);

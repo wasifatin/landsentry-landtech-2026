@@ -44,7 +44,7 @@ console.log('===================================================================
 // Find Sample Files directory
 const sampleCandidates = [
   ...(process.env.LANDSENTRY_SAMPLES ? [path.resolve(process.env.LANDSENTRY_SAMPLES)] : []),
-  path.resolve('public/samples/phase1'),
+  path.resolve('demo-examples'),
   path.resolve('Sample Files'),
   path.resolve('../Sample Files'),
   path.resolve(__dirname, '../Sample Files'),
@@ -118,7 +118,7 @@ async function runCoreSampleTests() {
 // ----------------------------------------------------------------------
 async function runFinalsSampleTests() {
   const finalCandidates = [
-    path.resolve('public/samples/phase2'),
+    path.resolve('demo-examples'),
     path.resolve('Sample Files for Final'),
     path.resolve('../Sample Files for Final'),
     path.resolve(__dirname, '../Sample Files for Final'),

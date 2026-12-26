@@ -10,6 +10,32 @@ const assets = new Map([
 ]);
 
 import { defineConfig } from 'vite';
+import { zipSync } from 'fflate';
+import { files } from './src/frontend/exampleFiles.js';
+
+// Publish only the listed examples, keeping the original per-phase download URLs.
+function exampleAssets() {
+  const entries = files.map(({id,url}) => [
+    url.slice(1), readFileSync(resolve('demo-examples', id + '.pdf'))
+  ]);
+  const archive = Object.fromEntries(entries.map(([path,data]) => [path.slice('samples/'.length),data]));
+  const assets = new Map(entries);
+  assets.set('samples/LandSentry-examples.zip', zipSync(archive));
+  return {
+    name: 'landsentry-examples',
+    configureServer(server) {
+      server.middlewares.use((req,res,next) => {
+        const path = req.url.split('?')[0].slice(1);
+        if (!assets.has(path)) return next();
+        res.setHeader('Content-Type', path.endsWith('.pdf') ? 'application/pdf' : 'application/zip');
+        res.end(assets.get(path));
+      });
+    },
+    generateBundle() {
+      for (const [fileName,source] of assets) this.emitFile({type:'asset',fileName,source});
+    }
+  };
+}
 
 async function configure(server) {
   const { api, openStore } = await import('./server.js');
@@ -25,7 +51,7 @@ async function configure(server) {
 }
 export default defineConfig(({mode}) => ({
   build: { assetsInlineLimit: 0 },
-  plugins: [mode === 'demo' ? {
+  plugins: [exampleAssets(), mode === 'demo' ? {
     name: 'landsentry-static-demo',
     generateBundle() {
       for (const [name, path] of assets) {

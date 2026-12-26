@@ -17,7 +17,9 @@ LandSentry helps land officers in Bangladesh spot competing sales and discrepanc
 3. Open **7A · Original copy**, then review **7B · Revised copy**. The amount changes from BDT 2,450,000 to BDT 3,850,000 and the eastern boundary changes from Lane 4 to Plot 999.
 4. Switch between English and বাংলা and download the case report before refreshing.
 
-[Download all ten examples](public/samples/LandSentry-examples.zip) · [Phase 1 originals](public/samples/phase1) · [Phase 2 examples](public/samples/phase2)
+[Download all ten examples](https://landsentrywasifatin.vercel.app/samples/LandSentry-examples.zip) · [Browse individual PDFs](demo-examples)
+
+The dev server and production build generate the ZIP from the listed PDFs in `demo-examples/`. Restart the dev server after replacing a file.
 
 ## How LandSentry assesses risk
 
