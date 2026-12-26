@@ -27,6 +27,25 @@ try {
   };
   await page.waitForSelector('#loginRoleTrigger');
   assert.equal(await page.getAttribute('#loginScreen','data-ready'),'true');
+  await page.evaluate(()=>Promise.all(document.querySelector('.login-card').getAnimations().map(a=>a.finished)));
+  for(const [width,height] of [[320,568],[390,844],[820,900],[1280,720]]) {
+    await page.setViewportSize({width,height});
+    for(const lang of ['en','bn']) {
+      await page.waitForSelector('html[lang='+lang+']');
+      await page.evaluate(()=>document.fonts.ready);
+      const fits=await page.evaluate(()=>{
+        const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+        const button=rect('#loginLanguage'), logo=rect('.login-logo-card');
+        const card=rect('.login-card'), title=rect('.login-title');
+        return button.left>logo.right && button.bottom<title.top &&
+          button.right<card.right && button.top>=0 && card.right<=innerWidth &&
+          Math.abs(logo.left+logo.width/2-innerWidth/2)<2;
+      });
+      assert.ok(fits,'Login language placement at '+width+'px in '+lang);
+      if(process.env.LS_CAPTURE) await page.screenshot({path:'dist/login-'+lang+width+'.png',mask:[page.locator('#loginUsername,#loginPassword')]});
+      await page.click('#loginLanguage');
+    }
+  }
   for(const [index,username] of [[1,'mutation26'],[2,'review26'],[0,'registry26']]){
     await page.click('#loginRoleTrigger');
     await page.locator('.login-droplet-option').nth(index).click();

@@ -12,8 +12,17 @@ body #pageTitle {font-size:clamp(23px,2.25vw,34px);font-weight:800;line-height:1
 body #pageSubtitle {font-size:14px;line-height:1.55;max-width:68ch;letter-spacing:0;color:var(--zinc-300)}
 body .login-title {font-weight:800;letter-spacing:-.045em;line-height:1.15}
 body .login-subtitle {font-size:15px;font-weight:500;line-height:1.65;text-transform:none;letter-spacing:0;text-wrap:balance}
-body .login-card {position:relative}
-#loginLanguage {position:absolute;right:18px;top:16px;background:transparent;color:var(--gold-primary);padding:6px 10px;border:1px solid var(--border-subtle);border-radius:7px;cursor:pointer}
+body .login-card {margin-block:auto}
+.login-brand-row {
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:start;
+  gap:6px;
+}
+.login-brand-row .login-logo-card {grid-column:2}
+@media(max-width:360px){body .login-screen {padding-inline:10px}}
+#loginLanguage:hover {background:#294c3d;color:white;border-color:var(--gold-primary)}
+#loginLanguage {grid-column:3;justify-self:end;min-height:38px;font-size:14px;background:transparent;color:var(--gold-primary);padding:6px 10px;border:1px solid var(--border-subtle);border-radius:7px;cursor:pointer}
 body .login-glass-label, body .sidebar-btn {text-transform:none;letter-spacing:0;font-weight:650}
 body .font-mono {font-family:Consolas,"Noto Sans Bengali Variable",monospace;overflow-wrap:anywhere}
 body :is(.modal-content,#tabContentContainer) :is(p,span,div,label,button,td)[style*="font-size: 11px"] {font-size:12px!important}
