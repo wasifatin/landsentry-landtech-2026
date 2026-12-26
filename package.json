@@ -7,11 +7,27 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "vite build --mode demo",
+    "test:demo": "npm run build:demo && node tests/hosted.js",
     "preview": "vite preview",
-    "test": "node tests/acceptance_tests.js"
+    "test": "node --test tests/regression.test.js tests/finals.test.js && node tests/acceptance_tests.js",
+    "accounts": "node setup.js",
+    "test:browser": "node tests/browser.js"
   },
-  "dependencies": {},
   "devDependencies": {
+    "playwright-core": "^1.66.1",
     "vite": "^5.1.6"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/noto-sans-bengali": "^6.0.0",
+    "@tesseract.js-data/ben": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.4.624",
+    "tesseract.js": "^6.0.1"
   }
 }

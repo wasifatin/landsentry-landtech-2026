@@ -73,20 +73,9 @@ function readFileBuffer(file) {
  * Calculate SHA-256 hash using native Web Crypto API
  */
 export async function calculateSha256(arrayBuffer) {
-  try {
-    const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  } catch (err) {
-    // Fallback simple hash if Web Crypto unavailable
-    const bytes = new Uint8Array(arrayBuffer);
-    let hash = 0;
-    for (let i = 0; i < bytes.length; i++) {
-      hash = ((hash << 5) - hash) + bytes[i];
-      hash |= 0;
-    }
-    return Math.abs(hash).toString(16).padStart(64, '0');
-  }
+  const digest = await crypto.subtle.digest('SHA-256', arrayBuffer);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+
 }
 
 /**
@@ -107,7 +96,7 @@ function matchesBytes(bytes, pattern) {
  * - MIME type consistency
  * - Magic number signature check
  * - SHA-256 hash generation
- * 
+ *
  * Returns { isValid: boolean, error?: string, details?: object }
  */
 export async function validateUploadedDocument(file, requiredCategory = 'Document') {

@@ -56,3 +56,8 @@ desktop.ini
 # Local agent/IDE workspace tooling
 .agents/
 .gemini/
+
+# Local SQLite databases and deployment metadata
+*.sqlite
+*.sqlite-*
+.vercel/

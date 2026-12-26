@@ -22,15 +22,15 @@ export const TRANSLATIONS = {
     resetSeedData: 'Reset Seed Data',
 
     // ── Navigation ──
-    navDashboard: 'Dashboard',
-    navParcels: 'Parcels & Records',
-    navIntegrity: 'Document Integrity',
-    navDoubleSelling: 'Double-Selling',
-    navRapidTransfers: 'Rapid Transfers',
-    navReconciliation: 'Reconciliation',
-    navCases: 'Review Cases',
-    navMethodology: 'Methodology',
-    navAbout: 'About Us',
+    navDashboard: 'Overview',
+    navParcels: 'Land records',
+    navIntegrity: 'Document checks',
+    navDoubleSelling: 'Competing sales',
+    navRapidTransfers: 'Rapid transfers',
+    navReconciliation: 'Deed vs mutation',
+    navCases: 'Case review',
+    navMethodology: 'Rules & settings',
+    navAbout: 'About LandSentry',
 
     // ── Sidebar Footer ──
     lightMode: 'Light Mode',
@@ -39,11 +39,11 @@ export const TRANSLATIONS = {
     maximizeSidebar: 'Maximize Sidebar',
 
     // ── Header Actions ──
-    trackLabel: 'LandTech 2026 / Track: Digital Land Records',
-    mainTitle: 'Land Fraud & Double-Selling Detection System',
-    mainSubtitle: 'Multi-registry reconciliation, document cryptographic fingerprinting, and rapid transfer velocity analysis',
+    trackLabel: 'Land record review',
+    mainTitle: 'Land records at a glance',
+    mainSubtitle: 'Find conflicting claims, compare deeds and follow up on cases.',
     searchPlaceholder: 'Search parcel, deed, alias',
-    runRecheck: 'Run Fraud Re-Check',
+    runRecheck: 'Run checks',
     loadScenarios: 'Load Scenarios (A–F)',
 
     // ── Roles ──
@@ -63,7 +63,7 @@ export const TRANSLATIONS = {
     kpiAlertsTitle: 'OPEN ALERTS',
     kpiAlertsSub: 'Cases flagged for review requiring triage',
     kpiAlertsSubZero: 'All records verified clear · 0 discrepancy alerts',
-    btnViewCases: 'View Cases',
+    btnViewCases: 'All cases',
     kpiHighRiskTitle: 'HIGH RISK CASES',
     kpiHighRiskSub: 'Escalated for immediate review',
     kpiHighRiskSubZero: '0 critical priority cases · No immediate escalation',
@@ -83,9 +83,9 @@ export const TRANSLATIONS = {
     scoreThresholdLabel: 'Score ≥ 60 Threshold',
 
     // ── Dashboard Sections ──
-    recentAlertsTitle: 'Recent High-Priority Review Alerts',
+    recentAlertsTitle: 'Cases to review',
     recentAlertsSub: 'Multi-source anomalies ranked by deterministic heuristic risk score',
-    engineStatusTitle: 'Detection Engine Configuration',
+    engineStatusTitle: 'Scoring rules',
     engineStatusSub: 'Configurable demonstration weights & time-window thresholds',
     btnConfigureWeights: 'Configure Weights',
 
@@ -119,40 +119,40 @@ export const TRANSLATIONS = {
     scoreThreshold: 'Score >= 60 / 100',
     flaggedForReview: 'Flagged for Review',
     highRisk: 'High-Risk',
-    priorityTriageTitle: 'Priority Triage Discrepancy Alerts',
+    priorityTriageTitle: 'Priority cases',
     priorityTriageDesc: 'Calculated via deterministic weights (+40 Double-Selling, +25 Doc Hash, +20 Reg-Mutation, +15 Rapid, +10 Missing, +30 Seller-Owner)',
     alertId: 'Alert ID',
-    parcelKey: 'Parcel Key',
-    primaryRuleFired: 'Primary Rule Fired',
-    triageScore: 'Triage Score',
+    parcelKey: 'Parcel',
+    primaryRuleFired: 'Finding',
+    triageScore: 'Score',
     severity: 'Severity',
     status: 'Status',
     action: 'Action',
     discrepancySignal: 'Discrepancy Signal',
     additionalRules: 'additional rule(s)',
     singleFactor: 'Single factor',
-    reviewCase: 'Review Case',
+    reviewCase: 'Review',
     triageTransparency: 'Triage Transparency:',
     triageTransparencyDesc: 'Risk score prioritizes cases for inspection. It is NOT an accusation of criminal fraud or legal judgment.',
     reEvaluateRules: 'Re-evaluate Rules',
-    activeDetectionPolicies: 'Active Detection Policies',
+    activeDetectionPolicies: 'Scoring rules',
     doubleSellingRule: 'Double-Selling Rule',
     doubleSellingRuleDesc: 'Flag dual uncancelled deed (+40)',
-    webCryptoSha256: 'Web Crypto SHA-256',
+    webCryptoSha256: 'Document discrepancies',
     webCryptoSha256Desc: 'Detect altered deed copies (+25)',
     regVsMutationCrossCheck: 'Reg vs Mutation Cross-check',
     regVsMutationCrossCheckDesc: 'Sub-Registry vs AC Land (+20)',
     rapidTransferVelocity: 'Rapid Transfer Velocity',
     rapidTransferVelocityDesc: '≥ 3 transfers in 90 days (+15)',
-    sellerOwnerChainBreak: 'Seller–Owner Chain Break',
+    sellerOwnerChainBreak: 'Ownership gap',
     sellerOwnerChainBreakDesc: 'Seller ≠ previous buyer (+30)',
     active: 'Active',
-    auditTrailTitle: 'Audit Trail (Local Demo)',
+    auditTrailTitle: 'Recent activity',
     immutableSim: 'IMMUTABLE SIM',
 
     // ─── PARCEL EXPLORER ───
-    parcelExplorerTitle: 'Synthetic Parcel & Land Record Explorer',
-    parcelExplorerSubtitle: 'Multi-generational cadastral survey lineages (CS, SA, RS, BS) and registered deeds with privacy-safe aliases',
+    parcelExplorerTitle: 'Land records',
+    parcelExplorerSubtitle: 'Trace a plot through surveys, deeds and changes of ownership.',
     showingOf: 'Showing',
     ofParcels: 'of',
     demoParcels: 'demonstration parcels',
@@ -209,10 +209,10 @@ export const TRANSLATIONS = {
     close: 'Close',
 
     // ─── DOCUMENT INTEGRITY ───
-    docIntegrityTitle: 'Document Cryptographic Integrity Verification',
-    docIntegritySubtitle: 'SHA-256 digital fingerprinting comparing scanned copies to reference registry archives',
+    docIntegrityTitle: 'Document checks',
+    docIntegritySubtitle: 'Compare recorded hashes and check what changed between copies.',
     simulatedDeedArchive: 'Simulated Deed Scanned Text Archive Record',
-    integrityVerified: 'INTEGRITY VERIFIED',
+    integrityVerified: 'Comparison complete',
     integrityMismatchDetected: 'INTEGRITY MISMATCH DETECTED',
     authorizedRefSha256: 'Authorized Reference SHA-256 (Sub-Registry Archive Stamp)',
     authorizedAnchor: 'AUTHORIZED ANCHOR',
@@ -234,8 +234,8 @@ export const TRANSLATIONS = {
     processedLocally: 'Processed locally via Web Crypto API. No data uploaded to external servers.',
 
     // ─── DOUBLE-SELLING ───
-    doubleSellingTitle: 'Possible Double-Selling Conflict Detection',
-    doubleSellingSubtitle: 'Algorithmic cross-matching for multiple unresolved registered sales sharing identical synthetic parcel keys',
+    doubleSellingTitle: 'Competing sales',
+    doubleSellingSubtitle: 'See where buyers have competing claims to the same plot.',
     doubleSellingDetected: 'DOUBLE-SELLING DETECTED',
     twoDistinctDeeds: 'Two distinct registered deeds exist for the same canonical synthetic parcel key with no intermediate cancellation or partition record.',
     executedMultipleSales: 'executed multiple sales to separate buyers within 23 days.',
@@ -254,8 +254,8 @@ export const TRANSLATIONS = {
     falsePositiveAction: 'Therefore, LandSentry flags these cases for triaged human review by the Sub-Registrar and AC (Land) to examine parent deeds and possession, rather than auto-voiding transactions.',
 
     // ─── RAPID TRANSFERS ───
-    rapidTransfersTitle: 'Rapid Succession Transfer (Velocity) Detector',
-    rapidTransfersSubtitle: 'Detection of abnormal high-frequency turnover sequences across short calendar windows',
+    rapidTransfersTitle: 'Rapid transfers',
+    rapidTransfersSubtitle: 'Follow the sale dates and see which transfers fall inside the review window.',
     interactiveThresholds: 'Interactive Prototype Velocity Thresholds',
     interactiveThresholdsDesc: 'Adjusting sliders immediately re-evaluates the rules engine in real-time. Illustrative prototype threshold, not an official or legal standard.',
     rapidVelocityActive: 'RAPID VELOCITY PATTERN ACTIVE',
@@ -277,8 +277,8 @@ export const TRANSLATIONS = {
     inspectCaseFile: 'Inspect Case File',
 
     // ─── RECONCILIATION ───
-    reconciliationTitle: 'Registration vs Mutation Cross-System Reconciliation',
-    reconciliationSubtitle: 'Automated field-by-field verification between Sub-Registry (Ministry of Law) and AC Land Mutation (Ministry of Land)',
+    reconciliationTitle: 'Deed and mutation records',
+    reconciliationSubtitle: 'Compare each registered buyer and land area with the mutation record.',
     institutionalGapTitle: 'Institutional Governance Gap in Bangladesh Land Administration',
     institutionalGapBody: 'Deed registration occurs at the Sub-Registry Office (Registration Directorate under Ministry of Law), whereas record-of-rights updates (Namzari/Mutation and Khatian issuance) occur separately at the Assistant Commissioner (Land) AC Land Office (Ministry of Land). Without real-time synchronization, unscrupulous actors can exploit the gap to register conflicting deeds before mutation is sanctioned.',
     mutationRecordAbsentBadge: 'MUTATION RECORD ABSENT',
@@ -304,8 +304,8 @@ export const TRANSLATIONS = {
     missingRecordNote: 'Missing record note: Record missing from demo dataset; requires physical register verification at AC Land office, not automated proof of wrongdoing.',
 
     // ─── CASE MANAGEMENT ───
-    caseManagementTitle: 'Discrepancy Cases & Human Review Workspace',
-    caseManagementSubtitle: 'Structured adjudication triage workflow for Sub-Registrars, AC Land officers, and Land Auditors',
+    caseManagementTitle: 'Case review',
+    caseManagementSubtitle: 'Review the evidence, record a decision and track changes.',
     activeSimulatedReviewer: 'Active Simulated Reviewer:',
     simulatedRole: 'Simulated Role:',
     uiSimulation: '(UI Simulation, not production auth)',
@@ -334,8 +334,8 @@ export const TRANSLATIONS = {
     caseNotesLog: 'Case Notes Log:',
 
     // ─── METHODOLOGY ───
-    methodologyTitle: 'Methodology, Scenario Loader & Settings',
-    methodologySubtitle: 'Working Prototype',
+    methodologyTitle: 'Rules & settings',
+    methodologySubtitle: 'See how each finding contributes to the risk score.',
     landTechHackathon: 'LANDTECH 2026 HACKATHON',
     trackDigitalLandRecords: 'Track: Digital Land Records, Verification & Digitization',
     selectedProblem: 'Selected Problem:',
@@ -429,7 +429,7 @@ export const TRANSLATIONS = {
     footerRulesEngine: 'RULES ENGINE: ACTIVE (DETERMINISTIC)',
     footerWebCrypto: 'WEB CRYPTO SHA-256: READY',
     footerSandbox: 'ISOLATED SANDBOX: 0 EXTERNAL CALLS',
-    footerBrand: 'LANDSENTRY  v2.0.0 • SYNTHETIC DEMO ONLY • NOT AN OFFICIAL REGISTRY OR LEGAL ADJUDICATION',
+    footerBrand: 'LandSentry · Demo data only · Review findings before acting',
 
     // ─── TOPBAR BADGE ───
     introBtnLabel: 'Intro',
@@ -452,15 +452,15 @@ export const TRANSLATIONS = {
     resetSeedData: 'ফ্যাক্টরি রিসেট',
 
     // ── নেভিগেশন ──
-    navDashboard: 'ড্যাশবোর্ড',
-    navParcels: 'খতিয়ান ও দাগ রেকর্ড',
-    navIntegrity: 'দলিলের সত্যতা ও হ্যাশ',
-    navDoubleSelling: 'দ্বৈত-বিক্রয় শনাক্তকরণ',
-    navRapidTransfers: 'দ্রুত হস্তান্তর ট্র্যাকিং',
-    navReconciliation: 'নিবন্ধন ও নামজারি সমন্বয়',
-    navCases: 'পর্যালোচনা ও কেস তালিকা',
-    navMethodology: 'কার্যপ্রণালী ও সেটিংস',
-    navAbout: 'আমাদের সম্পর্কে',
+    navDashboard: 'এক নজরে',
+    navParcels: 'জমির নথি',
+    navIntegrity: 'নথি যাচাই',
+    navDoubleSelling: 'একাধিক বিক্রয়',
+    navRapidTransfers: 'দ্রুত হস্তান্তর',
+    navReconciliation: 'দলিল ও নামজারি',
+    navCases: 'কেস পর্যালোচনা',
+    navMethodology: 'নিয়ম ও সেটিংস',
+    navAbout: 'ল্যান্ডসেন্ট্রি পরিচিতি',
 
     // ── সাইডবার ফুটার ──
     lightMode: 'লাইট মোড',
@@ -469,11 +469,11 @@ export const TRANSLATIONS = {
     maximizeSidebar: 'মেনু বড় করুন',
 
     // ── হেডার অ্যাকশন ──
-    trackLabel: 'ল্যান্ডটেক ২০২৬ / ট্র্যাক: ডিজিটাল ভূমি রেকর্ড',
-    mainTitle: 'ভূমি জালিয়াতি ও দ্বৈত-বিক্রয় শনাক্তকরণ ব্যবস্থা',
-    mainSubtitle: 'বহু-রেজিস্ট্রি সমন্বয়, দলিলের ক্রিপ্টোগ্রাফিক ফিঙ্গারপ্রিন্ট এবং দ্রুত হস্তান্তর বেগ বিশ্লেষণ',
+    trackLabel: 'ভূমি নথি পর্যালোচনা',
+    mainTitle: 'এক নজরে জমির নথি',
+    mainSubtitle: 'দলিল মিলিয়ে দেখুন, বিরোধী দাবি শনাক্ত করুন আর পর্যালোচনার অগ্রগতি জানুন।',
     searchPlaceholder: 'দাগ, দলিল, ব্যক্তি বা মোজা অনুসন্ধান করুন...',
-    runRecheck: 'পুনরায় যাচাই করুন',
+    runRecheck: 'আবার যাচাই করুন',
     loadScenarios: 'ডেমো সিনারিও (A–F)',
 
     // ── ভূমিকা ──
@@ -493,7 +493,7 @@ export const TRANSLATIONS = {
     kpiAlertsTitle: 'সক্রিয় সতর্কতা কেস',
     kpiAlertsSub: 'যাচাইয়ের জন্য অপেক্ষমাণ কেসসমূহ',
     kpiAlertsSubZero: 'সকল রেকর্ড যাচাইকৃত · কোনো অসঙ্গতি সংকেত নেই',
-    btnViewCases: 'কেস তালিকা দেখুন',
+    btnViewCases: 'সব কেস',
     kpiHighRiskTitle: 'উচ্চ অগ্রাধিকার কেস',
     kpiHighRiskSub: 'জরুরি যৌথ শুনানির জন্য প্রেরিত',
     kpiHighRiskSubZero: 'কোনো উচ্চ-ঝুঁকিপূর্ণ কেস নেই · জরুরি শুনানির প্রয়োজন নেই',
@@ -513,9 +513,9 @@ export const TRANSLATIONS = {
     scoreThresholdLabel: 'স্কোর ≥ ৬০ মাত্রা',
 
     // ── ড্যাশবোর্ড বিভাগ ──
-    recentAlertsTitle: 'সাম্প্রতিক উচ্চ-ঝুঁকিপূর্ণ সতর্কতা তালিকা',
+    recentAlertsTitle: 'পর্যালোচনার অপেক্ষায়',
     recentAlertsSub: 'নিয়মভিত্তিক স্কোর অনুযায়ী সাজানো অসঙ্গতিসমূহ',
-    engineStatusTitle: 'ডিটেকশন ইঞ্জিন কনফিগারেশন',
+    engineStatusTitle: 'ঝুঁকি নির্ধারণের নিয়ম',
     engineStatusSub: 'পরিবর্তনযোগ্য ওয়েট এবং সময়সীমা থ্রেশহোল্ড',
     btnConfigureWeights: 'ওয়েট পরিবর্তন',
 
@@ -549,40 +549,40 @@ export const TRANSLATIONS = {
     scoreThreshold: 'স্কোর >= ৬০ / ১০০',
     flaggedForReview: 'পর্যালোচনার জন্য চিহ্নিত',
     highRisk: 'উচ্চ-ঝুঁকি',
-    priorityTriageTitle: 'অগ্রাধিকার ভিত্তিক অসঙ্গতি সতর্কতা',
+    priorityTriageTitle: 'জরুরি পর্যালোচনা',
     priorityTriageDesc: 'নিয়ম-নির্ধারিত ওয়েট দ্বারা গণনাকৃত (+৪০ দ্বৈত-বিক্রয়, +২৫ দলিল হ্যাশ, +২০ নিবন্ধন-নামজারি, +১৫ দ্রুত, +১০ অনুপস্থিত, +৩০ বিক্রেতা-মালিক)',
     alertId: 'সতর্কতা আইডি',
-    parcelKey: 'পার্সেল কী',
-    primaryRuleFired: 'প্রধান ট্রিগার হওয়া নিয়ম',
-    triageScore: 'বাছাই স্কোর',
+    parcelKey: 'জমি',
+    primaryRuleFired: 'ঝুঁকির কারণ',
+    triageScore: 'স্কোর',
     severity: 'তীব্রতা',
     status: 'অবস্থা',
     action: 'পদক্ষেপ',
     discrepancySignal: 'অসঙ্গতি সংকেত',
     additionalRules: 'টি অতিরিক্ত নিয়ম',
     singleFactor: 'একক নিয়ম',
-    reviewCase: 'কেস পর্যালোচনা',
+    reviewCase: 'দেখুন',
     triageTransparency: 'বাছাই স্বচ্ছতা:',
     triageTransparencyDesc: 'ঝুঁকির স্কোর পরিদর্শনের জন্য কেস অগ্রাধিকার দেয়। এটি কোনো অপরাধমূলক জালিয়াতির অভিযোগ বা আইনি রায় নয়।',
     reEvaluateRules: 'পুনরায় মূল্যায়ন করুন',
-    activeDetectionPolicies: 'সক্রিয় সনাক্তকরণ নীতিসমূহ',
+    activeDetectionPolicies: 'ঝুঁকির নিয়ম',
     doubleSellingRule: 'দ্বৈত-বিক্রয় নিয়ম',
     doubleSellingRuleDesc: 'দ্বৈত অবাতিলকৃত দলিল চিহ্নিত করুন (+৪০)',
-    webCryptoSha256: 'ওয়েব ক্রিপ্টো SHA-256',
+    webCryptoSha256: 'নথিতে অমিল',
     webCryptoSha256Desc: 'পরিবর্তিত দলিলের কপি শনাক্ত করুন (+২৫)',
     regVsMutationCrossCheck: 'নিবন্ধন বনাম নামজারি যাচাই',
     regVsMutationCrossCheckDesc: 'সাব-রেজিস্ট্রি বনাম এসি ল্যান্ড (+২০)',
     rapidTransferVelocity: 'দ্রুত হস্তান্তর বেগ',
     rapidTransferVelocityDesc: '৯০ দিনে ≥ ৩ হস্তান্তর (+১৫)',
-    sellerOwnerChainBreak: 'বিক্রেতা–মালিক শৃঙ্খল ভাঙন',
+    sellerOwnerChainBreak: 'মালিকানায় অসংগতি',
     sellerOwnerChainBreakDesc: 'বিক্রেতা ≠ পূর্ববর্তী ক্রেতা (+৩০)',
     active: 'সক্রিয়',
-    auditTrailTitle: 'নিরীক্ষা ট্রেইল (স্থানীয় ডেমো)',
+    auditTrailTitle: 'সাম্প্রতিক কার্যক্রম',
     immutableSim: 'অপরিবর্তনীয় সিম',
 
     // ─── পার্সেল এক্সপ্লোরার ───
-    parcelExplorerTitle: 'কৃত্রিম দাগ ও ভূমি রেকর্ড এক্সপ্লোরার',
-    parcelExplorerSubtitle: 'বহু-প্রজন্ম ক্যাডাস্ট্রাল সার্ভে বংশধারা (CS, SA, RS, BS) এবং গোপনীয়তা-সুরক্ষিত ছদ্মনামসহ নিবন্ধিত দলিল',
+    parcelExplorerTitle: 'জমির নথি',
+    parcelExplorerSubtitle: 'জরিপ, দলিল ও মালিকানা বদলের ইতিহাস দেখুন।',
     showingOf: 'দেখানো হচ্ছে',
     ofParcels: 'টির মধ্যে',
     demoParcels: 'টি প্রদর্শনমূলক দাগ',
@@ -639,10 +639,10 @@ export const TRANSLATIONS = {
     close: 'বন্ধ করুন',
 
     // ─── দলিলের সত্যতা যাচাই ───
-    docIntegrityTitle: 'দলিলের ক্রিপ্টোগ্রাফিক সত্যতা যাচাই',
-    docIntegritySubtitle: 'রেজিস্ট্রি আর্কাইভের রেফারেন্স কপির সাথে স্ক্যান করা কপির SHA-256 ডিজিটাল ফিঙ্গারপ্রিন্ট তুলনা',
+    docIntegrityTitle: 'নথি যাচাই',
+    docIntegritySubtitle: 'হ্যাশ মিলিয়ে দেখুন এবং দুই কপির পার্থক্য খুঁজুন।',
     simulatedDeedArchive: 'সিমুলেটেড দলিল স্ক্যান করা টেক্সট আর্কাইভ রেকর্ড',
-    integrityVerified: 'সত্যতা যাচাই সম্পন্ন',
+    integrityVerified: 'তুলনা সম্পন্ন',
     integrityMismatchDetected: 'সত্যতায় অমিল শনাক্ত হয়েছে',
     authorizedRefSha256: 'অনুমোদিত রেফারেন্স SHA-256 (সাব-রেজিস্ট্রি আর্কাইভ স্ট্যাম্প)',
     authorizedAnchor: 'অনুমোদিত এ্যাঙ্কর',
@@ -664,8 +664,8 @@ export const TRANSLATIONS = {
     processedLocally: 'ওয়েব ক্রিপ্টো API দ্বারা স্থানীয়ভাবে প্রক্রিয়াকৃত। বাহ্যিক সার্ভারে কোনো ডেটা আপলোড করা হয়নি।',
 
     // ─── দ্বৈত-বিক্রয় ───
-    doubleSellingTitle: 'সম্ভাব্য দ্বৈত-বিক্রয় দ্বন্দ্ব শনাক্তকরণ',
-    doubleSellingSubtitle: 'অভিন্ন কৃত্রিম পার্সেল কী-তে একাধিক অমীমাংসিত নিবন্ধিত বিক্রয়ের অ্যালগরিদমিক ক্রস-ম্যাচিং',
+    doubleSellingTitle: 'এক জমির একাধিক বিক্রয়',
+    doubleSellingSubtitle: 'একই জমিতে একাধিক ক্রেতার দাবি যাচাই করুন।',
     doubleSellingDetected: 'দ্বৈত-বিক্রয় শনাক্ত হয়েছে',
     twoDistinctDeeds: 'একই ক্যানোনিকাল কৃত্রিম পার্সেল কী-তে দুটি পৃথক নিবন্ধিত দলিল বিদ্যমান যেখানে কোনো মধ্যবর্তী বাতিল বা বিভাজন রেকর্ড নেই।',
     executedMultipleSales: '২৩ দিনের মধ্যে পৃথক ক্রেতাদের কাছে একাধিক বিক্রয় সম্পাদন করেছেন।',
@@ -684,8 +684,8 @@ export const TRANSLATIONS = {
     falsePositiveAction: 'অতএব, জমিGuard AI এই কেসগুলো সাব-রেজিস্ট্রার এবং এসি (ভূমি) দ্বারা মূল দলিল ও দখল পরীক্ষার জন্য বাছাইকৃত মানব পর্যালোচনার জন্য চিহ্নিত করে, স্বয়ংক্রিয়ভাবে লেনদেন বাতিল করে না।',
 
     // ─── দ্রুত হস্তান্তর ───
-    rapidTransfersTitle: 'দ্রুত ধারাবাহিক হস্তান্তর (বেগ) শনাক্তকারী',
-    rapidTransfersSubtitle: 'স্বল্প সময়কালের মধ্যে অস্বাভাবিক উচ্চ-ফ্রিকোয়েন্সি টার্নওভার ক্রম শনাক্তকরণ',
+    rapidTransfersTitle: 'দ্রুত হস্তান্তর',
+    rapidTransfersSubtitle: 'নির্ধারিত সময়ে কতবার জমি হাতবদল হয়েছে দেখুন।',
     interactiveThresholds: 'ইন্টারঅ্যাক্টিভ প্রোটোটাইপ বেগ থ্রেশহোল্ড',
     interactiveThresholdsDesc: 'স্লাইডার সামঞ্জস্য করলে তাৎক্ষণিকভাবে নিয়ম ইঞ্জিন পুনরায় মূল্যায়ন করে। প্রদর্শনমূলক প্রোটোটাইপ থ্রেশহোল্ড, কোনো আনুষ্ঠানিক বা আইনি মান নয়।',
     rapidVelocityActive: 'দ্রুত বেগ প্যাটার্ন সক্রিয়',
@@ -707,8 +707,8 @@ export const TRANSLATIONS = {
     inspectCaseFile: 'কেস ফাইল পরিদর্শন',
 
     // ─── সমন্বয় ───
-    reconciliationTitle: 'নিবন্ধন বনাম নামজারি ক্রস-সিস্টেম সমন্বয়',
-    reconciliationSubtitle: 'সাব-রেজিস্ট্রি (আইন মন্ত্রণালয়) এবং এসি ল্যান্ড নামজারি (ভূমি মন্ত্রণালয়) এর মধ্যে স্বয়ংক্রিয় ক্ষেত্র-ভিত্তিক যাচাইকরণ',
+    reconciliationTitle: 'দলিল ও নামজারি',
+    reconciliationSubtitle: 'দলিলের ক্রেতা ও জমির পরিমাণ নামজারির নথির সঙ্গে মিলিয়ে দেখুন।',
     institutionalGapTitle: 'বাংলাদেশের ভূমি প্রশাসনে প্রাতিষ্ঠানিক শাসন ব্যবধান',
     institutionalGapBody: 'দলিল নিবন্ধন সাব-রেজিস্ট্রি অফিসে (আইন মন্ত্রণালয়ের অধীন নিবন্ধন অধিদপ্তর) হয়, অন্যদিকে মালিকানা স্বত্ব হালনাগাদ (নামজারি/মিউটেশন এবং খতিয়ান প্রদান) পৃথকভাবে সহকারী কমিশনার (ভূমি) এসি ল্যান্ড অফিসে (ভূমি মন্ত্রণালয়) হয়। রিয়েল-টাইম সিঙ্ক্রোনাইজেশন ছাড়া, অসৎ ব্যক্তিরা নামজারি অনুমোদনের আগেই দ্বন্দ্বমূলক দলিল নিবন্ধন করে এই ব্যবধান কাজে লাগাতে পারে।',
     mutationRecordAbsentBadge: 'নামজারি রেকর্ড অনুপস্থিত',
@@ -734,8 +734,8 @@ export const TRANSLATIONS = {
     missingRecordNote: 'অনুপস্থিত রেকর্ড নোট: ডেমো ডেটাসেটে রেকর্ড অনুপস্থিত; এসি ল্যান্ড অফিসে ভৌত রেজিস্টার যাচাই প্রয়োজন, স্বয়ংক্রিয় অপরাধ প্রমাণ নয়।',
 
     // ─── কেস ব্যবস্থাপনা ───
-    caseManagementTitle: 'অসঙ্গতি কেস ও মানব পর্যালোচনা কর্মক্ষেত্র',
-    caseManagementSubtitle: 'সাব-রেজিস্ট্রার, এসি ল্যান্ড কর্মকর্তা এবং ভূমি নিরীক্ষকদের জন্য কাঠামোগত বিচার বাছাই কর্মপ্রবাহ',
+    caseManagementTitle: 'কেস পর্যালোচনা',
+    caseManagementSubtitle: 'প্রমাণ দেখুন, সিদ্ধান্ত লিখুন এবং নতুন তথ্যের খোঁজ রাখুন।',
     activeSimulatedReviewer: 'সক্রিয় সিমুলেটেড পর্যালোচক:',
     simulatedRole: 'সিমুলেটেড ভূমিকা:',
     uiSimulation: '(UI সিমুলেশন, প্রকৃত প্রমাণীকরণ নয়)',
@@ -764,8 +764,8 @@ export const TRANSLATIONS = {
     caseNotesLog: 'কেস নোট লগ:',
 
     // ─── কার্যপ্রণালী ───
-    methodologyTitle: 'কার্যপ্রণালী, সিনারিও লোডার ও সেটিংস',
-    methodologySubtitle: 'Working Prototype',
+    methodologyTitle: 'নিয়ম ও সেটিংস',
+    methodologySubtitle: 'কোন কারণে ঝুঁকির স্কোর কত বাড়ে তা দেখুন।',
     landTechHackathon: 'ল্যান্ডটেক ২০২৬ হ্যাকাথন',
     trackDigitalLandRecords: 'ট্র্যাক: ডিজিটাল ভূমি রেকর্ড, যাচাইকরণ ও ডিজিটাইজেশন',
     selectedProblem: 'নির্বাচিত সমস্যা:',
@@ -859,7 +859,7 @@ export const TRANSLATIONS = {
     footerRulesEngine: 'রুলস ইঞ্জিন: সক্রিয় (নিয়ম-নির্ধারিত)',
     footerWebCrypto: 'ওয়েব ক্রিপ্টো SHA-256: প্রস্তুত',
     footerSandbox: 'বিচ্ছিন্ন স্যান্ডবক্স: ০ বাহ্যিক কল',
-    footerBrand: 'LANDSENTRY  v2.0.0 • SYNTHETIC DEMO ONLY • NOT AN OFFICIAL REGISTRY OR LEGAL ADJUDICATION',
+    footerBrand: 'ল্যান্ডসেন্ট্রি · নমুনা তথ্য · সিদ্ধান্ত নেওয়ার আগে যাচাই করুন',
 
     // ─── টপবার ব্যাজ ───
     introBtnLabel: 'ইন্ট্রো',

@@ -1,0 +1,82 @@
+/* Typographic hierarchy shared by both language editions. */
+:root { --reading: "Manrope Variable","Noto Sans Bengali Variable",sans-serif; }
+html:lang(bn) { --reading: "Noto Sans Bengali Variable","Manrope Variable",sans-serif; }
+body, body button, body label, body input, body select, body textarea,
+body .sidebar-btn, body .login-screen, body .modal-content {
+  font-family:var(--reading)!important; font-variant-numeric:tabular-nums;
+}
+body {line-height:1.55; font-size:15px}
+body h1,body h2,body h3,body h4 {font-family:var(--reading); text-wrap:balance; letter-spacing:-.022em}
+body p {text-wrap:pretty}
+body #pageTitle {font-size:clamp(23px,2.25vw,34px);font-weight:800;line-height:1.2;letter-spacing:-.034em}
+body #pageSubtitle {font-size:14px;line-height:1.55;max-width:68ch;letter-spacing:0;color:var(--zinc-300)}
+body .login-title {font-weight:800;letter-spacing:-.045em;line-height:1.15}
+body .login-subtitle {font-size:15px;font-weight:500;line-height:1.65;text-transform:none;letter-spacing:0;text-wrap:balance}
+body .login-card {position:relative}
+#loginLanguage {position:absolute;right:18px;top:16px;background:transparent;color:var(--gold-primary);padding:6px 10px;border:1px solid var(--border-subtle);border-radius:7px;cursor:pointer}
+body .login-glass-label, body .sidebar-btn {text-transform:none;letter-spacing:0;font-weight:650}
+body .font-mono {font-family:Consolas,"Noto Sans Bengali Variable",monospace;overflow-wrap:anywhere}
+body :is(.modal-content,#tabContentContainer) :is(p,span,div,label,button,td)[style*="font-size: 11px"] {font-size:12px!important}
+html:lang(bn) body :is(h1,h2,h3,h4,p,span,a,label,button,td,th,div,select) {letter-spacing:normal!important;text-transform:none!important}
+html:lang(bn) body :is(h1,h2,h3,h4,p,.sidebar-btn,.btn-label,#pageTitle,#pageSubtitle) {line-height:1.55!important}
+html:lang(bn) body :is(.sidebar-btn,.login-glass-label,#pageSubtitle) {font-size:15px}
+body :is(button,select,input,textarea):focus-visible {outline:2px solid var(--gold-primary);outline-offset:3px}
+body[data-access=audit] :is(#btnOpenManualIntakeModal,#btnOpenPdfImportModal,button[onclick*="appOpenManualIntake"]),
+body[data-access=intake] :is(button[onclick*="appRemove"],button[onclick*="appClear"],button[onclick*="appResetSeedData"]) {display:none!important}
+.scenario-bar,.investigation .line {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.scenario-bar {margin:0 0 20px;padding:12px 0;border-bottom:1px solid var(--border-subtle);font-size:13px;color:var(--gold-primary)}
+.scenario-bar strong {margin-right:8px}
+.scenario-bar button,.investigation select {padding:8px 12px;max-width:100%;color:var(--text-primary);background:var(--surface-1,#222);border:1px solid var(--border-subtle);border-radius:8px;font-size:13px;font-weight:650;cursor:pointer}
+.scenario-bar button:hover {border-color:var(--gold-primary)}
+#demoNoticeActive {background:var(--surface-1);padding:12px;justify-content:space-between}
+body .case-detail {width:min(94vw,980px);max-width:980px}
+.investigation,.review-log {padding:clamp(14px,2vw,26px);overflow-wrap:anywhere;color:var(--text-primary);font-size:14px;line-height:1.65;margin:16px 0}
+.case-detail .investigation,.review-log {background:var(--surface-0);border:1px solid var(--border-subtle);border-radius:12px}
+.investigation .line {justify-content:space-between}
+.investigation h3 {font-size:18px;font-weight:750;margin:18px 0 10px}
+.investigation p,.review-log p {margin:10px 0}
+.investigation .attention {color:#ffab91}
+.investigation .clear {color:#75dab1}
+.investigation summary {cursor:pointer;font-weight:650;padding:6px 0}
+.investigation details p,.review-log p,.chain small {color:var(--zinc-300);font-size:13px}
+.chain {padding:0 0 0 18px;margin:18px 0;list-style:none}
+.chain li {position:relative;border-left:1px solid var(--gold-primary);padding:0 0 16px 22px}
+.chain li::before {content:"";position:absolute;top:7px;left:-5px;width:9px;height:9px;border-radius:50%;background:var(--gold-primary)}
+.chain small,.chain strong {display:block}
+.branch {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;background:rgba(205,110,70,.09);border-radius:10px;padding:16px;margin:14px 0}
+.branch>strong {padding-right:8px}
+.branch>div {border-left:2px solid #f49e7a}
+.branch>div>div {padding:7px 0;color:#ffc6aa}
+.branch>div>div::before {content:"";display:inline-block;vertical-align:middle;width:16px;margin-right:8px;border-top:2px solid #f49e7a}
+.comparison {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:16px 0}
+.comparison section {border:1px solid var(--border-subtle);padding:14px;border-radius:10px}
+@media(max-width:600px){.scenario-bar{gap:7px}.scenario-bar button{padding:6px 9px}.case-detail{padding:15px!important}.investigation{font-size:13px}.case-detail .investigation{padding:12px}}
+
+
+body .case-detail {background:#14271f!important;opacity:1}
+body #overviewBentoGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.metric {display:grid;grid-template-rows:auto 1fr auto;text-align:left;gap:7px;background:#19332a;color:var(--text-primary);border:1px solid #335142;border-radius:16px;padding:20px;cursor:pointer;min-width:0}
+.metric>span {display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:15px;font-weight:650}
+.metric>span>span {color:var(--gold-primary);font-size:18px}
+.metric strong {font-size:38px;line-height:1.23;letter-spacing:-.03em;font-weight:750;font-variant-numeric:tabular-nums}
+.metric small {font-size:13px;color:#c4cec6;line-height:1.55}
+.metric:hover {background:#213f33;border-color:var(--gold-primary)}
+.metric.urgent strong {color:#ffaf93}
+body .sidebar-btn, body .scenario-bar button {font-size:14px!important;font-weight:600!important}
+html:lang(bn) body :is(.sidebar-btn,.scenario-bar button,.metric>span,.btn-label) {font-size:15px!important;font-weight:550!important}
+html:lang(bn) .metric small {font-size:14px}
+body #pageTitle {font-size:clamp(25px,2.2vw,34px)!important;letter-spacing:-.02em}
+body #pageSubtitle {font-size:15px!important}
+@media(max-width:1020px){body #overviewBentoGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:14px}}
+@media(max-width:480px){.metric>span{font-size:13px}.metric strong{font-size:29px}.metric small{font-size:12px}.metric{padding:12px;gap:5px}}
+
+.confirm-deed {display:flex;align-items:center;gap:10px;margin:16px 0;font-size:14px;color:var(--text-primary)}
+.confirm-deed input {width:17px;height:17px;accent-color:var(--gold-primary)}
+body .priority-table {min-width:615px;table-layout:auto}
+.priority-table .case-ref {display:block;font-size:11px;white-space:nowrap;margin-top:5px;color:var(--zinc-400)}
+.priority-table .tech-progress-container {display:none}
+.priority-table .badge,.priority-table .btn-label,.priority-table .font-mono {white-space:nowrap}
+body .priority-table :is(th,td){padding:12px 8px;word-break:normal}
+body .priority-table th {font-size:12px;text-transform:none}
+html:lang(bn) .priority-table :is(th,td) {font-size:14px}
+@media(min-width:1100px) {body #tabContentContainer:has(#overviewBentoGrid) .workspace-split{grid-template-columns:minmax(0,1fr) minmax(235px,26%)}}

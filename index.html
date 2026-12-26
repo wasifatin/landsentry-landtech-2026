@@ -13,7 +13,7 @@
   <!-- Content-Security-Policy: restricts what resources can load.
        'unsafe-inline' is required for the app's existing inline event handlers. -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'">
 
   <!-- Typography — Inter and JetBrains Mono via system/installed fonts; the CSS
        font-family stack falls back to -apple-system / Segoe UI / sans-serif so
@@ -224,6 +224,7 @@
       <div class="login-logo-card">
         <img src="./assets/landsentry_logo.jpg" alt="LandSentry Logo" class="login-logo-img" onerror="this.onerror=null;this.src='./public/assets/landsentry_logo.jpg'">
       </div>
+      <button id="loginLanguage" type="button">বাংলা</button>
       <h1 class="login-title">LandSentry</h1>
       <p class="login-subtitle">Every Transfer Under Watch</p>
 
@@ -532,17 +533,7 @@
       </button>
 
       <!-- Clear History Button -->
-      <button class="sidebar-control-btn" id="btnClearHistoryBtnSidebar" onclick="window.appClearHistory()"
-        title="Clear Audit Logs & History">
-        <!-- Dazzle Line: Clock History -->
-        <svg class="svgIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-          stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;flex-shrink:0;">
-          <polyline points="1 4 1 10 7 10" />
-          <path d="M3.51 15a9 9 0 1 0 .49-4.95" />
-          <polyline points="12 7 12 12 16 14" />
-        </svg>
-        <span class="sidebar-control-label">Clear History</span>
-      </button>
+
 
       <!-- Sidebar Maximize / Minimize Toggle Button -->
       <button class="sidebar-control-btn" id="btnSidebarCollapse" title="Minimize or Maximize Sidebar">
@@ -678,18 +669,7 @@
             </svg>
             <span class="btn-label">Input Land Record</span>
           </button>
-          <button id="btnClearHistoryBtnHeader" class="btn-secondary Btn" onclick="window.appClearHistory()"
-            title="Clear program history & audit logs">
-            <!-- Dazzle Line: Clock History -->
-            <svg class="svgIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-              stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"
-              style="width:15px;height:15px;vertical-align:middle;margin-right:4px;">
-              <polyline points="1 4 1 10 7 10" />
-              <path d="M3.51 15a9 9 0 1 0 .49-4.95" />
-              <polyline points="12 7 12 12 16 14" />
-            </svg>
-            <span class="btn-label">Clear History</span>
-          </button>
+
         </div>
       </div>
     </div>

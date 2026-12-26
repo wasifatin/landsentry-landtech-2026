@@ -2,21 +2,19 @@
  * LandSentry — Repository & Persistence Layer (ES Module)
  */
 
-import { 
-  SEED_PARCELS, 
-  SEED_DEEDS, 
-  SEED_REGISTRATIONS, 
-  SEED_MUTATIONS, 
-  SEED_FINGERPRINTS, 
-  SEED_TRANSFERS, 
-  SEED_ALERTS, 
-  SEED_AUDIT_LOGS, 
-  INITIAL_SETTINGS 
+import {
+  SEED_PARCELS,
+  SEED_DEEDS,
+  SEED_REGISTRATIONS,
+  SEED_MUTATIONS,
+  SEED_FINGERPRINTS,
+  SEED_TRANSFERS,
+
+  SEED_AUDIT_LOGS,
+  INITIAL_SETTINGS
 } from '../data/seedData.js';
 import { deepClean } from './sanitize.js';
-import { evaluateParcelRisk } from '../rules/riskEngine.js';
-
-const STORAGE_KEY_PREFIX = 'landsentry_';
+import { evaluateParcelRisk, fingerprintKey } from '../rules/riskEngine.js';
 
 export class LandRepository {
   constructor() {
@@ -30,25 +28,24 @@ export class LandRepository {
     this.auditLogs = [];
     this.uploadedDocs = [];
     this.settings = { ...INITIAL_SETTINGS };
-    this.init();
+
   }
 
-  init() {
-    this.loadFromStorage();
-  }
+
 
   resetToSeed() {
     this.parcels = JSON.parse(JSON.stringify(SEED_PARCELS));
     this.deeds = JSON.parse(JSON.stringify(SEED_DEEDS));
     this.registrations = JSON.parse(JSON.stringify(SEED_REGISTRATIONS));
     this.mutations = JSON.parse(JSON.stringify(SEED_MUTATIONS));
-    this.fingerprints = JSON.parse(JSON.stringify(SEED_FINGERPRINTS));
+    this.fingerprints = structuredClone(SEED_FINGERPRINTS).map(f => ({...f, syntheticParcelKey: fingerprintKey(f)}));
     this.transfers = JSON.parse(JSON.stringify(SEED_TRANSFERS));
-    this.alerts = JSON.parse(JSON.stringify(SEED_ALERTS));
-    this.auditLogs = JSON.parse(JSON.stringify(SEED_AUDIT_LOGS));
+    this.uploadedDocs = [];
+    this.alerts = [];
+    this.auditLogs = [...this.auditLogs, ...structuredClone(SEED_AUDIT_LOGS)];
     this.settings = JSON.parse(JSON.stringify(INITIAL_SETTINGS));
 
-    this.saveToStorage();
+    this.recalculateAllAlerts();
     this.addAuditLog('SYSTEM_RESET', 'All demonstration datasets and risk parameters reset to factory seed values.');
   }
 
@@ -65,77 +62,7 @@ export class LandRepository {
     this.settings = JSON.parse(JSON.stringify(INITIAL_SETTINGS));
     this.settings.currentReviewerRole = 'Sub-Registrar';
 
-    this.saveToStorage();
     this.addAuditLog('SYSTEM_RESET', 'All records cleared. System ready for live manual file input and dynamic verification.');
-  }
-
-  loadFromStorage() {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const p = localStorage.getItem(`${STORAGE_KEY_PREFIX}parcels`);
-        const d = localStorage.getItem(`${STORAGE_KEY_PREFIX}deeds`);
-        const r = localStorage.getItem(`${STORAGE_KEY_PREFIX}registrations`);
-        const m = localStorage.getItem(`${STORAGE_KEY_PREFIX}mutations`);
-        const f = localStorage.getItem(`${STORAGE_KEY_PREFIX}fingerprints`);
-        const t = localStorage.getItem(`${STORAGE_KEY_PREFIX}transfers`);
-        const a = localStorage.getItem(`${STORAGE_KEY_PREFIX}alerts`);
-        const l = localStorage.getItem(`${STORAGE_KEY_PREFIX}auditLogs`);
-        const u = localStorage.getItem(`${STORAGE_KEY_PREFIX}uploadedDocs`);
-        const s = localStorage.getItem(`${STORAGE_KEY_PREFIX}settings`);
-
-        if (p && d) {
-          const loadedParcels = deepClean(JSON.parse(p));
-          // Purge old pre-baked prototype scenarios (e.g. p-001 or Scenario A)
-          const hasOldDemoPrototypes = loadedParcels.some(item => item.id === 'p-001' || (item.scenarioTag && item.scenarioTag.includes('Scenario')));
-          if (hasOldDemoPrototypes) {
-            this.clearAllRecords();
-            return;
-          }
-
-          this.parcels = loadedParcels;
-          const rawDeeds = deepClean(JSON.parse(d));
-          this.deeds = rawDeeds;
-          this.registrations = r ? deepClean(JSON.parse(r)) : [];
-          this.mutations = m ? deepClean(JSON.parse(m)) : [];
-          const rawFps = f ? deepClean(JSON.parse(f)) : [];
-          this.fingerprints = rawFps;
-          this.transfers = t ? deepClean(JSON.parse(t)) : [];
-          this.alerts = a ? deepClean(JSON.parse(a)) : [];
-          this.auditLogs = l ? deepClean(JSON.parse(l)) : [];
-          if (u) {
-            const rawDocs = deepClean(JSON.parse(u));
-            this.uploadedDocs = rawDocs;
-          } else {
-            this.uploadedDocs = [];
-          }
-          if (s) this.settings = deepClean(JSON.parse(s));
-          this.saveToStorage();
-          return;
-        }
-      }
-    } catch (e) {
-      console.warn('LocalStorage unavailable; starting clean.', e);
-    }
-    this.clearAllRecords();
-  }
-
-  saveToStorage() {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}parcels`, JSON.stringify(this.parcels));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}deeds`, JSON.stringify(this.deeds));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}registrations`, JSON.stringify(this.registrations));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}mutations`, JSON.stringify(this.mutations));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}fingerprints`, JSON.stringify(this.fingerprints));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}transfers`, JSON.stringify(this.transfers));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}alerts`, JSON.stringify(this.alerts));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}auditLogs`, JSON.stringify(this.auditLogs));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}uploadedDocs`, JSON.stringify(this.uploadedDocs));
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}settings`, JSON.stringify(this.settings));
-      }
-    } catch (e) {
-      console.warn('Failed to save to localStorage:', e);
-    }
   }
 
   getParcels() { return this.parcels; }
@@ -146,87 +73,33 @@ export class LandRepository {
   getTransfers() { return this.transfers; }
   getAlerts() { return this.alerts; }
   getAuditLogs() { return this.auditLogs; }
-  getUploadedDocs(unitId) { 
+  getUploadedDocs(unitId) {
     if (!unitId) return this.uploadedDocs;
     return this.uploadedDocs.filter(d => d.unitId === unitId);
   }
   addUploadedDoc(doc) {
     doc = deepClean(doc);
     this.uploadedDocs.unshift(doc);
-    this.saveToStorage();
     this.addAuditLog(
       'DOC_VERIFIED',
-      `Verified and archived document ${doc.name} (${doc.category}) with SHA-256: ${doc.sha256.substring(0, 16)}...`
+      `Archived document ${doc.name} (${doc.category}) with SHA-256: ${doc.sha256.substring(0, 16)}...`
     );
   }
 
   removeUploadedDoc(docSha256) {
     const doc = this.uploadedDocs.find(d => d.sha256 === docSha256);
     this.uploadedDocs = this.uploadedDocs.filter(d => d.sha256 !== docSha256);
-    if (docSha256) {
-      this.fingerprints = this.fingerprints.filter(f => f.referenceSha256 !== docSha256 && f.observedSha256 !== docSha256 && f.sourceFileSha256 !== docSha256);
-      this.deeds = this.deeds.filter(d => d.documentHash !== docSha256);
-    }
-    if (doc) {
-      this.parcels.forEach(p => {
-        if (p.tamperDiff && (p.tamperDiff.suspectFile === doc.name || p.tamperDiff.baselineFile === doc.name)) {
-          delete p.tamperDiff;
-        }
-        if (p.registryBaseline && p.registryBaseline.fileName === doc.name) {
-          delete p.registryBaseline;
-          delete p.tamperDiff;
-        }
-      });
-    }
-    this.recalculateAllAlerts();
-    this.saveToStorage();
-    if (doc) {
-      this.addAuditLog('DOC_REMOVED', `Removed uploaded document ${doc.name} (${doc.category}).`);
-    }
+    if (doc) this.addAuditLog('DOC_REMOVED', `Removed ${doc.name} from upload list. Records retained.`);
   }
 
   clearUploadedDocs(unitId = null) {
-    if (unitId) {
-      const removed = this.uploadedDocs.filter(d => d.unitId === unitId);
-      const shas = new Set(removed.map(d => d.sha256));
-      const names = new Set(removed.map(d => d.name));
-      this.uploadedDocs = this.uploadedDocs.filter(d => d.unitId !== unitId);
-      this.fingerprints = this.fingerprints.filter(f => !shas.has(f.referenceSha256) && !shas.has(f.observedSha256));
-      this.deeds = this.deeds.filter(d => !shas.has(d.documentHash));
-      this.parcels.forEach(p => {
-        if (p.tamperDiff && (names.has(p.tamperDiff.suspectFile) || names.has(p.tamperDiff.baselineFile))) {
-          delete p.tamperDiff;
-        }
-        if (p.registryBaseline && names.has(p.registryBaseline.fileName)) {
-          delete p.registryBaseline;
-          delete p.tamperDiff;
-        }
-      });
-    } else {
-      this.uploadedDocs = [];
-      this.fingerprints = this.fingerprints.filter(f => !f.syntheticContent || !f.syntheticContent.includes('MANUAL UPLOAD INTAKE'));
-      this.deeds = this.deeds.filter(d => !d.fileName || (!d.fileName.toLowerCase().endsWith('.pdf') && !d.fileName.toLowerCase().endsWith('.docx')));
-      this.parcels.forEach(p => {
-        delete p.registryBaseline;
-        delete p.tamperDiff;
-      });
-    }
-    this.recalculateAllAlerts();
-    this.saveToStorage();
-    this.addAuditLog('DOCS_CLEARED', `Cleared uploaded documents${unitId ? ` for ${unitId}` : ''}.`);
+    this.uploadedDocs = this.uploadedDocs.filter(d => unitId && d.unitId !== unitId);
+    this.addAuditLog('DOCS_CLEARED', 'Cleared upload list. Records retained.');
   }
 
   clearUploadedPdfs() {
-    this.uploadedDocs = this.uploadedDocs.filter(item => !item.name || !item.name.toLowerCase().endsWith('.pdf'));
-    this.deeds = this.deeds.filter(item => !item.fileName || !item.fileName.toLowerCase().endsWith('.pdf'));
-    this.fingerprints = this.fingerprints.filter(item => !item.syntheticContent || !item.syntheticContent.toLowerCase().includes('.pdf'));
-    this.parcels.forEach(p => {
-      delete p.registryBaseline;
-      delete p.tamperDiff;
-    });
-    this.recalculateAllAlerts();
-    this.saveToStorage();
-    this.addAuditLog('PDFS_CLEARED', 'All uploaded PDF documents and associated records have been removed.');
+    this.uploadedDocs = this.uploadedDocs.filter(d => !d.name?.toLowerCase().endsWith('.pdf'));
+    this.addAuditLog('PDFS_CLEARED', 'Cleared PDF upload list. Records retained.');
   }
 
   removeParcel(parcelId) {
@@ -244,11 +117,10 @@ export class LandRepository {
     this.mutations = this.mutations.filter(m => m.syntheticParcelKey !== key);
     this.transfers = this.transfers.filter(t => t.syntheticParcelKey !== key);
     this.alerts = this.alerts.filter(a => a.syntheticParcelKey !== key);
-    this.fingerprints = this.fingerprints.filter(f => !f.syntheticContent || !f.syntheticContent.includes(key));
+    this.fingerprints = this.fingerprints.filter(f => fingerprintKey(f) !== key);
     this.uploadedDocs = this.uploadedDocs.filter(d => !d.associatedParcelKey || d.associatedParcelKey !== key);
 
     this.recalculateAllAlerts();
-    this.saveToStorage();
     this.addAuditLog('RECORD_REMOVED', `Removed land parcel record ${key} (Plot ${parcel.plotDagNo}, Mouza: ${parcel.demoMouza}) and all associated records.`);
     return true;
   }
@@ -268,17 +140,18 @@ export class LandRepository {
       }
     }
 
-    this.deeds = this.deeds.filter(d => d.id !== deed.id && d.deedNo !== deed.deedNo);
-    this.registrations = this.registrations.filter(r => r.deedNo !== deed.deedNo && r.deedRef !== deed.deedNo);
-    this.mutations = this.mutations.filter(m => m.deedRef !== deed.deedNo);
-    this.transfers = this.transfers.filter(t => t.deedNo !== deed.deedNo);
+    if (linkedParcel?.versions) linkedParcel.versions = linkedParcel.versions.filter(v => v.deedNo !== deed.deedNo);
+    this.deeds = this.deeds.filter(d => d.id !== deed.id);
+    this.fingerprints = this.fingerprints.filter(f => fingerprintKey(f) !== deed.syntheticParcelKey || f.recordId !== deed.deedNo);
+    this.registrations = this.registrations.filter(r => r.syntheticParcelKey !== deed.syntheticParcelKey || r.deedNo !== deed.deedNo && r.deedRef !== deed.deedNo);
+    this.mutations = this.mutations.filter(m => m.syntheticParcelKey !== deed.syntheticParcelKey || (m.sourceDeedNo ?? m.deedRef) !== deed.deedNo);
+    this.transfers = this.transfers.filter(t => t.syntheticParcelKey !== deed.syntheticParcelKey || t.deedNo !== deed.deedNo);
     if (deed.documentHash) {
-      this.fingerprints = this.fingerprints.filter(f => f.referenceSha256 !== deed.documentHash && f.observedSha256 !== deed.documentHash);
+
       this.uploadedDocs = this.uploadedDocs.filter(u => u.sha256 !== deed.documentHash);
     }
 
     this.recalculateAllAlerts();
-    this.saveToStorage();
     this.addAuditLog('DEED_REMOVED', `Removed deed ${deed.deedNo} and updated fraud risk calculations.`);
     return true;
   }
@@ -286,35 +159,30 @@ export class LandRepository {
   clearHistory() {
     this.auditLogs = [];
     this.addAuditLog('HISTORY_CLEARED', 'Program history and audit log trail cleared.');
-    this.saveToStorage();
   }
 
   registerManualRecord(data) {
     data = deepClean(data);
     const {
-      plotDagNo = '101',
-      mouza = 'Dhaka Central',
-      district = 'Dhaka',
-      khatianNo = 'K-101',
-      deedNo = `DEED-${Date.now().toString().slice(-4)}`,
-      deedDate = new Date().toISOString().split('T')[0],
-      seller = 'Seller Name',
-      buyer = 'Buyer Name',
-      area = 10.0,
-      mutationStatus = 'MUTATION_APPROVED',
+      plotDagNo, mouza, district, khatianNo, deedNo, deedDate, seller, buyer, area,
+      confirmedRegistered, mutationStatus,
       docFile = null,
       docCategory = 'Registered Sale Deed'
     } = data;
 
-    const areaNum = parseFloat(area) || 10.0;
+    if (confirmedRegistered !== true || ![plotDagNo,mouza,district,khatianNo,deedNo,seller,buyer,mutationStatus]
+      .every(x=>typeof x==='string' && x.trim()) || !Number.isFinite(Date.parse(deedDate)) ||
+      new Date(deedDate).toISOString().slice(0,10)!==deedDate) throw new Error('Confirm registered deed fields.');
+    const areaNum = Number(area);
+    if (!Number.isFinite(areaNum) || areaNum <= 0) throw new Error('Invalid area');
     const cleanDag = String(plotDagNo).trim();
     const cleanMouza = String(mouza).trim();
 
     // 1. Find or create parcel
-    let parcel = this.parcels.find(p => String(p.plotDagNo).trim() === cleanDag && p.demoMouza === cleanMouza);
+    let parcel = this.parcels.find(p => String(p.plotDagNo).trim() === cleanDag && p.demoMouza === cleanMouza && p.demoDistrict === district);
     if (!parcel) {
       const pId = `parcel-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-      const parcelKey = `PARCEL-${cleanMouza.substring(0, 4).toUpperCase().replace(/[^A-Z]/g, 'DH')}-${cleanDag}`;
+      const parcelKey = 'PARCEL-' + [district,cleanMouza,cleanDag].map(encodeURIComponent).join(':');
       parcel = {
         id: pId,
         syntheticParcelKey: parcelKey,
@@ -378,7 +246,7 @@ export class LandRepository {
       id: mId,
       syntheticParcelKey: parcel.syntheticParcelKey,
       caseNo: `MUT-${Date.now().toString().slice(-5)}`,
-      deedRef: isPresent ? deedNo : 'N/A',
+      sourceDeedNo: deedNo, deedRef: isPresent ? deedNo : 'N/A',
       mutationDate: deedDate,
       applicantAlias: buyer,
       buyerAlias: buyer,
@@ -403,13 +271,14 @@ export class LandRepository {
     // 6. If document uploaded, add fingerprint
     if (docFile && docFile.sha256) {
       this.fingerprints.push({
-        id: `fp-${Date.now()}`,
+        id: `fp-${Date.now()}`, syntheticParcelKey: parcel.syntheticParcelKey, recordId: deedNo,
         documentTitle: `${docCategory} — ${deedNo}`,
+        sourceFileSha256: docFile.sha256,
         referenceSha256: docFile.sha256,
         observedSha256: docFile.sha256,
         syntheticContent: `[MANUAL UPLOAD INTAKE: ${docFile.name} | Size: ${docFile.sizeFormatted} | Category: ${docCategory} | SHA-256: ${docFile.sha256}]`,
-        integrityStatus: 'MATCH',
-        notes: `Document verified via magic byte signature analysis as ${docFile.detectedType || 'Legitimate document'}.`
+        integrityStatus: 'UNVERIFIED',
+        notes: 'File format checked. No independent reference.'
       });
       this.addUploadedDoc({
         ...docFile,
@@ -421,36 +290,38 @@ export class LandRepository {
 
     // 7. Deterministic re-evaluation of fraud rules
     this.recalculateAllAlerts();
-    this.saveToStorage();
     this.addAuditLog('MANUAL_INTAKE', `Manually registered deed ${deedNo} for Dag ${cleanDag} (${cleanMouza}). Real-time fraud analysis executed.`);
 
     return parcel;
   }
   /**
    * Load a land file that was auto-detected from a PDF (see pdfIngest.js).
-   * Idempotent: re-importing the same parcel replaces its earlier PDF import.
+   * Idempotent: re-importing the same file preserves previous versions.
    * Pass { recalc:false } when importing a batch, then call recalculateAllAlerts() once.
    */
   importParsedLandFile(parsed, docMeta = null, { recalc = true } = {}) {
     parsed = deepClean(parsed);
     docMeta = docMeta ? deepClean(docMeta) : docMeta;
+    if (!parsed?.parcelKey || !parsed.deed?.no || !parsed.deed.buyer || !parsed.deed.seller ||
+        !(parsed.deed.area > 0)) throw new Error('Incomplete deed');
     const key = parsed.parcelKey;
     const d = parsed.deed;
+    if (!d.date || !Number.isFinite(Date.parse(d.date)) || new Date(d.date).toISOString().slice(0,10)!==d.date || !d.status) {
+      throw new Error('Confirm registration date and deed status before importing.');
+    }
     const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
     const SRC = 'PDF_IMPORT';
 
-    // 1. Replace any earlier PDF child records of this same parcel, but preserve parcel baseline
     const existingParcel = this.parcels.find(p => p.syntheticParcelKey === key);
-    const existingBaseline = existingParcel?.registryBaseline;
-    const existingTamperDiff = existingParcel?.tamperDiff;
-
-    if (existingParcel && existingParcel.importSource === SRC) {
-      this.deeds = this.deeds.filter(x => !(x.syntheticParcelKey === key && x.importSource === SRC));
-      this.registrations = this.registrations.filter(x => !(x.syntheticParcelKey === key && x.importSource === SRC));
-      this.mutations = this.mutations.filter(x => !(x.syntheticParcelKey === key && x.importSource === SRC));
-      this.transfers = this.transfers.filter(x => !(x.syntheticParcelKey === key && x.importSource === SRC));
-      this.fingerprints = this.fingerprints.filter(x => !(x.importSource === SRC && x.syntheticContent && x.syntheticContent.includes(key)));
+    const digest = docMeta?.sha256;
+    if (digest && existingParcel?.versions?.some(v => v.deedNo === d.no && v.sha256 === digest)) {
+      return existingParcel;
     }
+    // Keep one active record per deed and retain earlier inputs as versions.
+    const keep = x => x.syntheticParcelKey !== key || x.importSource !== SRC ||
+      (x.sourceDeedNo ?? x.deedNo ?? x.deedRef) !== d.no;
+    this.registrations = this.registrations.filter(keep);
+    this.mutations = this.mutations.filter(keep);
 
     // 2. Parcel (+ survey generations CS/SA/RS/BS)
     let parcel = existingParcel;
@@ -460,29 +331,33 @@ export class LandRepository {
     }));
     if (!parcel) {
       parcel = {
-        id: `parcel-${uid()}`, syntheticParcelKey: key, demoDistrict: d.district || 'Dhaka', demoMouza: d.mouza || 'Unknown',
+        id: `parcel-${uid()}`, syntheticParcelKey: key, demoDistrict: d.district || 'Unknown', demoMouza: d.mouza || 'Unknown',
         plotDagNo: String(d.plot || ''), surveyGenerations: surveys, primaryKhatianRef: parsed.khatian,
         declaredArea: d.area ?? 0, areaUnit: 'Decimals', status: 'ACTIVE', currentOwnerAlias: d.buyer,
         scenarioTag: 'Auto-imported from PDF', importSource: SRC
       };
       this.parcels.push(parcel);
     } else {
-      parcel.currentOwnerAlias = d.buyer;
       if (surveys.length) parcel.surveyGenerations = surveys;
-      if (existingBaseline && !parcel.registryBaseline) parcel.registryBaseline = existingBaseline;
-      if (existingTamperDiff && !parcel.tamperDiff) parcel.tamperDiff = existingTamperDiff;
     }
-    const registryOffice = parsed.registryOffice ? `${parsed.registryOffice} Sub-Registry Office` : `${d.district || 'Dhaka'} Sub-Registry Office`;
+    parcel.versions ??= [];
+    const baseline = parcel.versions.find(v => v.deedNo === d.no) ??
+      (parcel.registryBaseline?.deedNo === d.no ? parcel.registryBaseline : null);
+    const registryOffice = parsed.registryOffice ? `${parsed.registryOffice} Sub-Registry Office` : `${d.district || 'Unknown'} Sub-Registry Office`;
 
     // 3. Main deed + every other registered deed found by the NEC / Form 52 search
     const addDeed = (deed) => {
-      if (this.deeds.some(x => x.syntheticParcelKey === key && x.deedNo === deed.deedNo)) return;
+      const previous = this.deeds.find(x => x.syntheticParcelKey === key && x.deedNo === deed.deedNo);
+      if (previous) {
+        if (deed.deedNo === d.no) Object.assign(previous, deed);
+        return;
+      }
       this.deeds.push({ id: `deed-${uid()}`, parcelId: parcel.id, syntheticParcelKey: key, importSource: SRC, ...deed });
     };
     addDeed({
       deedNo: d.no, deedRef: d.no, deedType: d.type || 'Saf-Kabala (Sale Deed)', deedDate: d.date,
       sellerAlias: d.seller, buyerAlias: d.buyer, conveyedAreaDecimal: d.area, declaredArea: d.area,
-      registryVolumeAreaDecimal: d.volumeArea ?? null, saleStatus: d.status === 'REGISTERED' ? 'REGISTERED' : (d.status || 'REGISTERED'),
+      registryVolumeAreaDecimal: d.volumeArea ?? null, saleStatus: d.status,
       sourceRegistryOffice: registryOffice, subRegistryOffice: registryOffice,
       documentHash: docMeta?.sha256 || 'SHA256-PDF-IMPORT', fileName: docMeta?.name || ''
     });
@@ -497,6 +372,16 @@ export class LandRepository {
       });
     });
 
+    const latest = this.deeds.filter(x=>x.syntheticParcelKey===key && x.saleStatus==='REGISTERED')
+      .sort((a,b)=>String(b.deedDate).localeCompare(String(a.deedDate)))[0];
+    parcel.latestDate = latest?.deedDate ?? null;
+    parcel.currentOwnerAlias = latest?.buyerAlias || 'Unknown';
+    if (latest?.deedNo === d.no) {
+      parcel.demoDistrict = d.district || 'Unknown';
+      parcel.demoMouza = d.mouza || 'Unknown';
+      parcel.primaryKhatianRef = parsed.khatian || '';
+      parcel.plotDagNo = String(d.plot ?? '');
+    }
     // 4. Registration record (what the Sub-Registry scanned copy says)
     this.registrations.push({
       id: `reg-${uid()}`, parcelId: parcel.id, syntheticParcelKey: key, importSource: SRC,
@@ -509,7 +394,7 @@ export class LandRepository {
     const m = parsed.mutation && parsed.mutation.status ? parsed.mutation : null;
     this.mutations.push({
       id: `mut-${uid()}`, parcelId: parcel.id, syntheticParcelKey: key, importSource: SRC,
-      caseNo: m?.caseNo || 'N/A', deedRef: m ? (m.deedRef || d.no) : 'N/A', mutationDate: d.date,
+      sourceDeedNo: d.no, caseNo: m?.caseNo || 'N/A', deedRef: m ? (m.deedRef || d.no) : 'N/A', mutationDate: d.date,
       applicantAlias: m?.buyer || '', buyerAlias: m?.buyer || '', sellerAlias: d.seller,
       area: m?.area ?? 0, areaUnit: 'Decimals', isRecordPresent: !!m,
       mutationStatus: m ? m.status : 'RECORD_MISSING', dcrNo: m?.dcr || '',
@@ -518,6 +403,8 @@ export class LandRepository {
 
     // 6. Chain of title → transfer events (feeds the rapid-transfer rule)
     (parsed.chain || []).forEach(c => {
+      const prior = this.transfers.find(t=>t.syntheticParcelKey===key && t.deedNo===c.deedNo);
+      if (prior) return;
       this.transfers.push({
         id: `tr-${uid()}`, parcelId: parcel.id, syntheticParcelKey: key, importSource: SRC,
         eventDate: c.date, deedId: c.deedNo, deedNo: c.deedNo, sellerAlias: c.seller, buyerAlias: c.buyer,
@@ -525,19 +412,22 @@ export class LandRepository {
       });
     });
 
+    const activeLeg = this.transfers.find(t=>t.syntheticParcelKey===key && t.deedNo===d.no);
+    if (activeLeg) Object.assign(activeLeg,{sellerAlias:d.seller,buyerAlias:d.buyer,eventDate:d.date,area:d.area});
     // 7. Document fingerprint: printed scanned-copy hash vs registry archive hash
-    if (d.scannedSha && d.registrySha) {
+    if (docMeta?.sha256 || d.scannedSha || d.registrySha || d.volumeArea != null) {
+      const comparable = !!(d.scannedSha && d.registrySha);
       const same = d.scannedSha === d.registrySha;
       const volDiff = d.volumeArea != null && Math.abs(d.volumeArea - d.area) > 0.01;
       this.fingerprints.push({
-        id: `fp-${uid()}`, recordId: d.no, importSource: SRC, sourceFileSha256: docMeta?.sha256 || '',
+        id: `fp-${uid()}`, syntheticParcelKey: key, recordId: d.no, importSource: SRC, sourceFileSha256: docMeta?.sha256 || '',
         documentTitle: `${d.type || 'Deed'} — ${d.no}`,
         syntheticContent: `PDF-INTAKE|PARCEL:${key}|PLOT:${d.plot}|AREA:${d.area}|SELLER:${d.seller}|BUYER:${d.buyer}|DATE:${d.date}|FILE:${docMeta?.name || ''}`,
-        referenceSha256: d.registrySha, observedSha256: d.scannedSha,
-        integrityStatus: same ? (volDiff ? 'METADATA_INCONSISTENCY' : 'MATCH') : 'MISMATCH',
+        referenceSha256: d.registrySha || '', observedSha256: d.scannedSha || '',
+        integrityStatus: comparable && !same ? 'MISMATCH' : volDiff ? 'METADATA_INCONSISTENCY' : comparable ? 'MATCH' : 'UNVERIFIED',
         inconsistentFields: volDiff ? [`Scanned copy area ${d.area} dec vs registry volume area ${d.volumeArea} dec`] : undefined,
-        notes: same
-          ? 'Scanned-copy SHA-256 printed in the file equals the registry archive reference hash.'
+        notes: !comparable ? 'No pair of printed hashes available. Authenticity unverified.' : same
+          ? 'Both printed values match. No independent registry source was queried.'
           : `Scanned-copy SHA-256 printed in the file does not match the registry archive reference hash.${volDiff ? ` Area also differs: scanned copy ${d.area} dec vs registry volume ${d.volumeArea} dec.` : ''} Hash comparison checks against the stored reference only; it does not prove legal validity or ownership.`
       });
     }
@@ -564,17 +454,9 @@ export class LandRepository {
       volumeArea: d.volumeArea ?? '', consideration: d.consideration ?? '',
       boundaries: formatBoundaries(d.boundaries)
     };
-    if (!parcel.registryBaseline || parcel.registryBaseline.deedNo !== d.no) {
-      // First import of this parcel+deed — set as the baseline
-      parcel.registryBaseline = {
-        deedNo: d.no,
-        fileName: docMeta?.name || '',
-        importedAt: new Date().toISOString(),
-        fields: { ...currentFields }
-      };
-    } else {
-      // Later import — compare against the frozen baseline
-      const base = parcel.registryBaseline.fields;
+    parcel.tamperDiff = null;
+    if (baseline) {
+      const base = baseline.fields;
       const LABELS = {
         seller: 'Seller', buyer: 'Buyer', date: 'Registration Date',
         plot: 'Plot / Dag No.', mouza: 'Mouza', khatian: 'Khatian',
@@ -589,18 +471,24 @@ export class LandRepository {
       }
       parcel.tamperDiff = {
         deedNo: d.no,
-        baselineFile: parcel.registryBaseline.fileName,
+        baselineFile: baseline.fileName,
         suspectFile: docMeta?.name || '',
         comparedAt: new Date().toISOString(),
         changes
       };
     }
 
+    parcel.versions.push({
+      deedNo: d.no, fileName: docMeta?.name || '', sha256: digest,
+      fields: currentFields, parsed, importedAt: new Date().toISOString(),
+      changes: parcel.tamperDiff?.changes || [], trust: 'UNVERIFIED'
+    });
+    const active = new Map(parcel.versions.map(v=>[v.deedNo,v]));
+    parcel.incompleteFields = [...active.values()].flatMap(v=>(v.parsed?.incompleteFields || []).map(k=>v.deedNo+' '+k));
     if (recalc) this.recalculateAllAlerts();
-    this.saveToStorage();
     this.addAuditLog(
       'PDF_AUTO_INTAKE',
-      `Auto-detected and imported ${docMeta?.name || 'PDF'}: parcel ${key}, deed ${d.no}, ${(parsed.chain || []).length} chain transfer(s), ${(parsed.nec.otherDeeds || []).length} other registered deed(s).`
+      `Auto-detected and imported ${docMeta?.name || 'PDF'}: parcel ${key}, deed ${d.no}, ${(parsed.chain || []).length} chain transfer(s), ${(parsed.nec?.otherDeeds || []).length} other registered deed(s).`
     );
     return parcel;
   }
@@ -610,7 +498,6 @@ export class LandRepository {
   updateSettings(newSettings) {
     const prev = { ...this.settings };
     this.settings = { ...this.settings, ...newSettings };
-    this.saveToStorage();
     this.addAuditLog(
       'SETTINGS_UPDATED',
       `Updated detection settings. Rapid threshold: ${this.settings.rapidTransferCountThreshold} transfers in ${this.settings.rapidTransferWindowDays} days. Role: ${this.settings.currentReviewerRole}`
@@ -642,11 +529,25 @@ export class LandRepository {
         this.settings
       );
 
+      parcel.ownershipDisputed = evaluation.rulesTriggered.some(r=>['DOUBLE_SELLING','SELLER_NOT_OWNER'].includes(r.ruleId)) ||
+        parcel.versions?.some(v=>v.changes?.some(c=>['seller','buyer'].includes(c.field))) || false;
+      if (parcel.ownershipDisputed) parcel.currentOwnerAlias = 'Disputed';
+      else if (parcel.currentOwnerAlias === 'Disputed') {
+        parcel.currentOwnerAlias = this.deeds.filter(d=>d.syntheticParcelKey===parcel.syntheticParcelKey && d.saleStatus==='REGISTERED')
+          .sort((a,b)=>String(b.deedDate).localeCompare(String(a.deedDate)))[0]?.buyerAlias || 'Unknown';
+      }
       const existingAlertIndex = this.alerts.findIndex(a => a.syntheticParcelKey === parcel.syntheticParcelKey);
 
       if (evaluation.rulesTriggered.length > 0) {
         if (existingAlertIndex >= 0) {
           const current = this.alerts[existingAlertIndex];
+          const priorEvidence = new Set(current.rulesTriggered.map(r=>JSON.stringify([r.ruleId,r.evidence])));
+          const changed = evaluation.rulesTriggered.filter(r=>!priorEvidence.has(JSON.stringify([r.ruleId,r.evidence])));
+          if (current.status?.startsWith('Resolved') && changed.length) {
+            current.status = 'New';
+            current.reopenedFor = changed.map(r=>r.ruleId);
+            this.addAuditLog('CASE_REOPENED','New evidence: '+current.reopenedFor.join(', '),current.id);
+          }
           this.alerts[existingAlertIndex] = {
             ...current,
             rulesTriggered: evaluation.rulesTriggered,
@@ -676,7 +577,7 @@ export class LandRepository {
       } else {
         if (existingAlertIndex >= 0) {
           const existing = this.alerts[existingAlertIndex];
-          if (existing.rulesTriggered.every(r => r.ruleId === 'RAPID_TRANSFER')) {
+          if (existing.notes === 'Generated automatically by LandSentry rule evaluation engine.' && existing.status === 'New') {
             this.alerts.splice(existingAlertIndex, 1);
           } else {
             this.alerts[existingAlertIndex] = {
@@ -691,7 +592,6 @@ export class LandRepository {
       }
     });
 
-    this.saveToStorage();
   }
 
   updateAlertStatus(alertId, newStatus, noteAddition, reviewerAlias) {
@@ -701,6 +601,7 @@ export class LandRepository {
 
     const oldStatus = alert.status;
     alert.status = newStatus;
+    delete alert.reopenedFor;
     alert.updatedAt = new Date().toISOString();
     if (reviewerAlias) alert.assignedReviewerAlias = reviewerAlias;
     if (noteAddition && noteAddition.trim()) {
@@ -709,7 +610,6 @@ export class LandRepository {
       alert.notes = alert.notes ? `${alert.notes}\n${prefix}` : prefix;
     }
 
-    this.saveToStorage();
     this.addAuditLog(
       'CASE_STATUS_CHANGED',
       `Alert ${alertId} (${alert.syntheticParcelKey}) transitioned from "${oldStatus}" to "${newStatus}". Reviewer: ${reviewerAlias || this.settings.reviewerAlias}`,
@@ -731,7 +631,6 @@ export class LandRepository {
       doc.notes = 'Demonstration tamper simulated: Parcel area altered to 99.9 Decimals in unauthorized copy.';
     }
 
-    this.saveToStorage();
     this.addAuditLog(
       'DOCUMENT_TAMPER_SIMULATED',
       `Simulated deterministic alteration on ${doc.documentTitle}. SHA-256 mismatch created.`
@@ -752,7 +651,6 @@ export class LandRepository {
     doc.notes = original.notes;
     doc.tamperSimulated = false;
 
-    this.saveToStorage();
     this.addAuditLog('DOCUMENT_RESET', `Restored ${doc.documentTitle} to original fingerprint.`);
     this.recalculateAllAlerts();
     return doc;
@@ -769,10 +667,7 @@ export class LandRepository {
       details
     };
     this.auditLogs.unshift(entry);
-    if (this.auditLogs.length > 100) {
-      this.auditLogs = this.auditLogs.slice(0, 100);
-    }
-    this.saveToStorage();
+
   }
 
   exportSyntheticDataJson() {
@@ -787,6 +682,7 @@ export class LandRepository {
       transfers: this.transfers,
       alerts: this.alerts,
       auditLogs: this.auditLogs,
+      uploadedDocs: this.uploadedDocs,
       settings: this.settings
     };
     return JSON.stringify(payload, null, 2);
@@ -827,38 +723,7 @@ export class LandRepository {
 }
 
 export async function computeSha256(text) {
-  let subtle = (typeof window !== 'undefined' && window.crypto?.subtle) ||
-               (typeof globalThis !== 'undefined' && globalThis.crypto?.subtle);
-
-  if (!subtle && typeof process !== 'undefined') {
-    try {
-      const nodeCrypto = await import('crypto');
-      if (nodeCrypto.default?.createHash) {
-        return nodeCrypto.default.createHash('sha256').update(text, 'utf8').digest('hex');
-      }
-      if (nodeCrypto.createHash) {
-        return nodeCrypto.createHash('sha256').update(text, 'utf8').digest('hex');
-      }
-      subtle = nodeCrypto.webcrypto?.subtle;
-    } catch (e) {}
-  }
-
-  if (subtle) {
-    try {
-      const msgUint8 = new TextEncoder().encode(text);
-      const hashBuffer = await subtle.digest('SHA-256', msgUint8);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    } catch (e) {
-      console.warn('Web Crypto digest error, using fallback:', e);
-    }
-  }
-
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
-  }
-  const hex = (hash >>> 0).toString(16).padStart(8, '0');
-  return hex.repeat(8);
+  if (!globalThis.crypto?.subtle) throw new Error('SHA-256 requires HTTPS or localhost.');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }

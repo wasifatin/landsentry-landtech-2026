@@ -9,54 +9,72 @@ export function calculateSeverity(score) {
 }
 
 export function checkDoubleSelling(parcel, deeds, weight = 40) {
-  const parcelDeeds = deeds.filter(
-    d => d.syntheticParcelKey === parcel.syntheticParcelKey && d.saleStatus === 'REGISTERED'
-  );
+  const conflicts = conflictingDeeds(parcel, deeds);
+  if (!conflicts.length) return null;
+  return {
+    ruleId: 'DOUBLE_SELLING', name: 'Possible Double-Selling Conflict', weight,
+    description: 'Registered sales to different buyers may overlap. Check title and parcel boundaries.',
+    evidence: conflicts.map(d => `Deed ${d.deedNo}: ${d.sellerAlias} to ${d.buyerAlias} on ${d.deedDate}`)
+  };
+}
 
-  const distinctBuyers = Array.from(new Set(parcelDeeds.map(d => d.buyerAlias)));
-
-  if (parcelDeeds.length > 1 && distinctBuyers.length > 1) {
-    const evidenceList = parcelDeeds.map(
-      d => `Deed ${d.deedNo} (Buyer: ${d.buyerAlias}, Date: ${d.deedDate})`
-    );
-    evidenceList.push(`Shared Synthetic Parcel Key: ${parcel.syntheticParcelKey}`);
-
-    return {
-      ruleId: 'DOUBLE_SELLING',
-      name: 'Possible Double-Selling Conflict',
-      weight,
-      description: `Detected ${parcelDeeds.length} active registered deeds associated with ${distinctBuyers.length} distinct buyer aliases for parcel ${parcel.syntheticParcelKey}.`,
-      evidence: evidenceList
-    };
+export function conflictingDeeds(parcel, deeds) {
+  const sales = deeds.filter(d => d.syntheticParcelKey === parcel.syntheticParcelKey &&
+    d.saleStatus === 'REGISTERED' && d.buyerAlias)
+    .sort((a,b) => String(a.deedDate).localeCompare(String(b.deedDate)));
+  const conflicts = new Set();
+  const sellers = new Map();
+  for (const sale of sales) {
+    // A subsequent purchase starts a new ownership period for that buyer.
+    sellers.delete(sale.buyerAlias);
+    const seller = sale.sellerAlias;
+    if (!seller || seller === 'Not stated in NEC search') {
+      for (const other of sales) {
+        if (other.buyerAlias !== sale.buyerAlias && other.sellerAlias !== sale.buyerAlias) {
+          conflicts.add(other);
+          conflicts.add(sale);
+        }
+      }
+      continue;
+    }
+    const group = sellers.get(seller) || [];
+    group.push(sale);
+    sellers.set(seller, group);
+    if (new Set(group.map(d => d.buyerAlias)).size < 2) continue;
+    const total = group.reduce((sum,d) => sum + Number(d.conveyedAreaDecimal), 0);
+    if (group.every(d => d.conveyedAreaDecimal > 0) && total <= parcel.declaredArea) continue;
+    group.forEach(d => conflicts.add(d));
   }
+  return [...conflicts];
+}
 
-  return null;
+export function fingerprintKey(f) {
+  return f.syntheticParcelKey ?? f.syntheticContent?.match(/(?:^|[|])PARCEL:([^|]+)/)?.[1] ?? f.syntheticContent;
+}
+
+function mismatches(parcel, fingerprints) {
+  return fingerprints.filter(f => fingerprintKey(f) === parcel.syntheticParcelKey &&
+    (f.integrityStatus === 'MISMATCH' || f.integrityStatus === 'METADATA_INCONSISTENCY' ||
+     (f.referenceSha256 && f.observedSha256 && f.referenceSha256 !== f.observedSha256)));
 }
 
 export function checkDocumentIntegrity(parcel, fingerprints, weight = 25) {
-  const doc = fingerprints.find(f => f.syntheticContent.includes(parcel.syntheticParcelKey));
-  if (!doc) return null;
-
-  if (doc.integrityStatus === 'MISMATCH' || doc.referenceSha256 !== doc.observedSha256) {
-    return {
-      ruleId: 'DOCUMENT_INTEGRITY',
-      name: 'Document Cryptographic Integrity Mismatch',
-      weight,
-      description: `Observed document hash does not match stored reference fingerprint for ${doc.documentTitle}. Indicates document copy modification.`,
-      evidence: [
-        `Reference SHA-256: ${doc.referenceSha256.substring(0, 16)}...`,
-        `Observed SHA-256: ${doc.observedSha256.substring(0, 16)}...`,
-        `Note: ${doc.notes}`
-      ]
-    };
-  }
-
-  return null;
+  const docs = mismatches(parcel, fingerprints);
+  const changes = (parcel.versions || []).filter(v => v.changes?.length);
+  if (!docs.length && !changes.length) return null;
+  return {
+    ruleId: 'DOCUMENT_INTEGRITY', name: 'Document discrepancy', weight,
+    description: 'Document values disagree. Uploaded copies are unverified.',
+    evidence: [
+      ...docs.map(f => `${f.documentTitle || f.id}: ${f.notes || f.integrityStatus} ${f.referenceSha256} / ${f.observedSha256}`),
+      ...changes.map(v => `${v.deedNo} (${v.fileName}): ${v.changes.map(c => c.label).join(', ')} changed since first upload`)
+    ]
+  };
 }
 
 export function checkRapidTransfers(parcel, transfers, countThreshold = 3, windowDays = 90, weight = 15) {
   const parcelTransfers = transfers
-    .filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey)
+    .filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey && Number.isFinite(Date.parse(t.eventDate)))
     .sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime());
 
   if (parcelTransfers.length < countThreshold) {
@@ -76,7 +94,7 @@ export function checkRapidTransfers(parcel, transfers, countThreshold = 3, windo
       evidence.push(`Time Span: ${diffDays} days (Configured Threshold: >= ${countThreshold} transfers in ${windowDays} days)`);
 
       return {
-        ruleId: 'RAPID_TRANSFER',
+        ruleId: 'RAPID_TRANSFER', spanDays: diffDays, windowTransfers,
         name: 'Rapid Succession Transfer Pattern',
         weight,
         description: `Parcel underwent ${countThreshold} recorded transfers within ${diffDays} calendar days, meeting prototype rapid-velocity criteria.`,
@@ -88,10 +106,23 @@ export function checkRapidTransfers(parcel, transfers, countThreshold = 3, windo
   return null;
 }
 
-export function checkReconciliation(parcel, registrations, mutations, weight = 20) {
-  const reg = registrations.find(r => r.syntheticParcelKey === parcel.syntheticParcelKey);
-  const mut = mutations.find(m => m.syntheticParcelKey === parcel.syntheticParcelKey);
+export function reconciliationRows(parcel, registrations, mutations, weight = 20) {
+  const key = parcel.syntheticParcelKey;
+  return registrations.filter(r => r.syntheticParcelKey === key).map(reg => {
+    const mut = mutations.find(m => m.syntheticParcelKey === key &&
+      (m.sourceDeedNo ?? m.deedRef) === reg.deedRef);
+    return {reg, mut, issue: reconcile(reg, mut, parcel, weight)};
+  });
+}
 
+export function checkReconciliation(parcel, registrations, mutations, weight = 20) {
+  const rows = reconciliationRows(parcel,registrations,mutations,weight).filter(r=>r.issue);
+  if (!rows.length) return null;
+  return {...rows[0].issue, refs: rows.map(r=>r.reg.deedRef),
+    evidence: rows.flatMap(({reg,issue})=>issue.evidence.map(e=>reg.deedRef+' · '+e))};
+}
+
+function reconcile(reg, mut, parcel, weight) {
   if (!reg) return null;
 
   if (!mut || !mut.isRecordPresent) {
@@ -108,6 +139,7 @@ export function checkReconciliation(parcel, registrations, mutations, weight = 2
   }
 
   const conflicts = [];
+  if (mut.deedRef && mut.deedRef !== reg.deedRef) conflicts.push('Mutation references '+mut.deedRef);
   if (reg.buyerAlias !== mut.buyerAlias) {
     conflicts.push(`Buyer Alias Conflict: Registration lists '${reg.buyerAlias}' vs Mutation lists '${mut.buyerAlias}'`);
   }
@@ -133,6 +165,7 @@ export function checkReconciliation(parcel, registrations, mutations, weight = 2
 
 export function checkMissingFields(parcel, mutations, weight = 10) {
   const conflicts = [];
+  if (parcel.incompleteFields?.length) conflicts.push('Missing: '+parcel.incompleteFields.join(', '));
 
   if (parcel.surveyGenerations && parcel.surveyGenerations.length >= 2) {
     const cs = parcel.surveyGenerations.find(s => s.surveyType === 'CS');
@@ -144,7 +177,7 @@ export function checkMissingFields(parcel, mutations, weight = 10) {
     }
   }
 
-  const mut = mutations.find(m => m.syntheticParcelKey === parcel.syntheticParcelKey);
+  const mut = mutations.find(m => m.syntheticParcelKey === parcel.syntheticParcelKey && !m.isRecordPresent);
   if (mut && !mut.isRecordPresent) {
     conflicts.push('Missing Cadastral Khatian linkage between Sub-Registry volume and AC Land mutation khatian.');
   }
@@ -214,7 +247,7 @@ export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, regis
   const doubleSelling = checkDoubleSelling(parcel, deeds, settings.weightDoubleSelling);
   if (doubleSelling) {
     rulesTriggered.push(doubleSelling);
-    const relatedDeeds = deeds.filter(d => d.syntheticParcelKey === parcel.syntheticParcelKey);
+    const relatedDeeds = conflictingDeeds(parcel, deeds);
     relatedDeeds.forEach(d => evidenceRefs.push(d.deedNo));
   }
 
@@ -222,16 +255,15 @@ export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, regis
   const docIntegrity = checkDocumentIntegrity(parcel, fingerprints, settings.weightDocumentIntegrity);
   if (docIntegrity) {
     rulesTriggered.push(docIntegrity);
-    const doc = fingerprints.find(f => f.syntheticContent.includes(parcel.syntheticParcelKey));
-    if (doc) evidenceRefs.push(doc.id.toUpperCase());
+    mismatches(parcel, fingerprints).forEach(f => evidenceRefs.push(f.id));
+    parcel.versions?.filter(v => v.changes?.length).forEach(v => evidenceRefs.push(v.deedNo));
   }
 
   // 3. Reg vs Mutation
   const regMut = checkReconciliation(parcel, registrations, mutations, settings.weightRegMutationMismatch);
   if (regMut) {
     rulesTriggered.push(regMut);
-    const reg = registrations.find(r => r.syntheticParcelKey === parcel.syntheticParcelKey);
-    if (reg) evidenceRefs.push(reg.deedRef);
+    evidenceRefs.push(...regMut.refs);
   }
 
   // 4. Rapid Transfer
@@ -244,8 +276,7 @@ export function evaluateParcelRisk(parcel, deeds, fingerprints, transfers, regis
   );
   if (rapid) {
     rulesTriggered.push(rapid);
-    const relatedTransfers = transfers.filter(t => t.syntheticParcelKey === parcel.syntheticParcelKey);
-    relatedTransfers.forEach(t => evidenceRefs.push(t.deedId));
+    rapid.windowTransfers.forEach(t => evidenceRefs.push(t.deedId || t.deedNo));
   }
 
   // 5. Missing / Inconsistent fields

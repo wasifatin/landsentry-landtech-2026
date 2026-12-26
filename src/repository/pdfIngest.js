@@ -64,13 +64,6 @@ const MAX_INFLATED_BYTES = 64 * 1024 * 1024; // safety cap against decompression
 
 async function inflate(bytes) {
   if (typeof DecompressionStream === 'undefined') {
-    if (typeof process !== 'undefined') {
-      try {
-        const zlib = await import('zlib');
-        const fn = zlib.default?.inflateSync || zlib.inflateSync;
-        if (fn) return new Uint8Array(fn(bytes, { maxOutputLength: MAX_INFLATED_BYTES }));
-      } catch (e) {}
-    }
     throw new Error('DecompressionStream unavailable');
   }
   const ds = new DecompressionStream('deflate');
@@ -315,6 +308,8 @@ const isoDate = (s) => {
 };
 const after = (line, re) => line.replace(re, '').trim();
 
+import { normalizeLabel } from './bangla.js';
+
 export function parseLandFileLines(lines) {
   return deepClean(parseLandFileLinesRaw(lines));
 }
@@ -329,7 +324,10 @@ function parseLandFileLinesRaw(lines) {
   let section = null;
 
   for (const ln of lines) {
-    const line = ln.text;
+    const line = normalizeLabel(ln.text);
+    if (line.startsWith('Khatian ')) { res.khatian = line.slice(8); continue; }
+    if (line.startsWith('District ') && !line.includes('/')) { res.deed.district = line.slice(9); continue; }
+    if (line.startsWith('Mouza ')) { res.deed.mouza = line.slice(6); continue; }
 
     // Section switch (headings only — short lines that match)
     const head = SECTION_HEADINGS.find(([, re]) => re.test(line) && line.length < 90 && !/Parcel Key/i.test(line));
@@ -423,11 +421,14 @@ function parseLandFileLinesRaw(lines) {
   res.ok = res.missing.length === 0;
 
   if (res.ok) {
-    if (!res.deed.date) { res.warnings.push('Registration date not found — today\'s date used.'); res.deed.date = new Date().toISOString().slice(0, 10); }
-    if (!res.deed.mouza) { res.deed.mouza = 'Unknown Mouza'; res.warnings.push('Mouza not found.'); }
-    if (!res.deed.district) res.deed.district = 'Dhaka';
-    if (!res.deed.status) res.deed.status = 'REGISTERED';
-    if (!res.khatian) res.khatian = `K-${res.deed.plot}`;
+    res.incompleteFields = [];
+    for (const [field,value] of [['District',res.deed.district],['Mouza',res.deed.mouza],['Khatian',res.khatian]]) {
+      if (!value) { res.incompleteFields.push(field); res.warnings.push(field+' missing. Confirm against source records.'); }
+    }
+    const date = res.deed.date;
+    if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date) res.missing.push('Registration date');
+    if (!res.deed.status) res.missing.push('Deed status');
+    res.ok = res.missing.length === 0;
     if (!res.mutation || !res.mutation.status) { res.warnings.push('No AC Land mutation record found in this file — treated as RECORD_MISSING.'); }
     if (!res.porcha.rows.length) res.warnings.push('No survey (CS/SA/RS/BS) rows found.');
     if (!res.deed.scannedSha || !res.deed.registrySha) res.warnings.push('Scanned/registry SHA-256 values not found — integrity comparison skipped.');
