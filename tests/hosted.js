@@ -25,7 +25,8 @@ try {
     assert.equal(await page.locator('.metric strong').first().innerText(),'9');
     assert.equal(await page.locator('#demoNoticeActive').count(),0);
   };
-  await page.waitForSelector('#loginScreen[data-ready=true]');
+  await page.waitForSelector('#loginRoleTrigger');
+  assert.equal(await page.getAttribute('#loginScreen','data-ready'),'true');
   for(const [index,username] of [[1,'mutation26'],[2,'review26'],[0,'registry26']]){
     await page.click('#loginRoleTrigger');
     await page.locator('.login-droplet-option').nth(index).click();
